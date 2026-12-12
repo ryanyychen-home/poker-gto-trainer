@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { ArrowUp, Check, X } from 'lucide-react'
 import { pokerBenchSolver } from '../solver/pokerBenchSolver'
+import { evaluateSolved } from '../solver/precomputed'
+import type { SolverResult } from '../solver/types'
 import type { Decision, PokerAction, TrainingScenario } from '../types'
 import { SolverFeedback } from './SolverFeedback'
+import { formatBb, getBettingContext } from '../bettingContext'
 
 interface ActionPanelProps {
   scenario: TrainingScenario
   onDecision: (decision: Decision) => void
   onNext: () => void
+  result?: SolverResult
 }
 
 const actionIcons = {
@@ -18,7 +22,8 @@ const actionIcons = {
   raise: ArrowUp,
 }
 
-export function ActionPanel({ scenario, onDecision, onNext }: ActionPanelProps) {
+export function ActionPanel({ scenario, onDecision, onNext, result }: ActionPanelProps) {
+  const betting = getBettingContext(scenario)
   const customAggressiveAction = scenario.availableActions.find(({ action, min, max }) =>
     (action === 'bet' || action === 'raise') && min !== undefined && max !== undefined)
   const aggressiveMin = customAggressiveAction?.min ?? 1
@@ -44,14 +49,14 @@ export function ActionPanel({ scenario, onDecision, onNext }: ActionPanelProps) 
 
   const submit = (action: PokerAction, amount?: number) => {
     const isAggressive = action === 'bet' || action === 'raise'
-    const decision = { action, amount: isAggressive && amount !== undefined ? clampBetAmount(amount) : amount }
+    const decision = { action, amount: isAggressive && customAggressiveAction && amount !== undefined ? clampBetAmount(amount) : amount }
     setLastDecision(decision)
     onDecision(decision)
   }
 
   if (lastDecision) {
-    const solverResult = pokerBenchSolver.solve(scenario)
-    const evaluation = pokerBenchSolver.evaluate(scenario, solverResult, lastDecision)
+    const solverResult = result ?? pokerBenchSolver.solve(scenario)
+    const evaluation = result ? evaluateSolved(result, lastDecision, scenario.pot) : pokerBenchSolver.evaluate(scenario, solverResult, lastDecision)
     return <SolverFeedback result={solverResult} evaluation={evaluation} onRetry={() => setLastDecision(null)} onNext={onNext} />
   }
 
@@ -60,7 +65,7 @@ export function ActionPanel({ scenario, onDecision, onNext }: ActionPanelProps) 
       <div className="action-heading">
         <div>
           <span className="turn-indicator"><i /> Your turn</span>
-          <h2>{scenario.prompt}</h2>
+          <h2>{betting.toCall > 0 ? `Your response · ${formatBb(betting.toCall)} BB to call` : scenario.prompt}</h2>
         </div>
         <span className="decision-timer">No time limit</span>
       </div>
@@ -110,9 +115,9 @@ export function ActionPanel({ scenario, onDecision, onNext }: ActionPanelProps) 
               onClick={() => submit(action, isAggressive ? (amount ?? betAmount) : amount)}
             >
               <Icon size={19} />
-              <span>{label}</span>
-              {action === 'call' && amount && <small>{amount.toFixed(1)} BB</small>}
-              {isAggressive && <small>{(amount ?? betAmount).toFixed(1)} BB</small>}
+              <span>{action === 'raise' ? 'Raise to' : label}</span>
+              {action === 'call' && amount !== undefined && <small>{formatBb(amount)} BB</small>}
+              {isAggressive && <small>{(amount ?? betAmount).toFixed(2)} BB</small>}
             </button>
           )
         })}

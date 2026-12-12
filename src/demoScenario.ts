@@ -1,4 +1,4 @@
-import type { TrainingScenario } from './types'
+import type { TrainingScenario } from './types.ts'
 
 export const demoScenario: TrainingScenario = {
   id: 'phase-1-demo-btn-vs-bb',

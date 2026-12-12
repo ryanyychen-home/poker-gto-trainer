@@ -4,14 +4,16 @@ import type { PlayerSeat as PlayerSeatData } from '../types'
 interface PlayerSeatProps {
   seat: PlayerSeatData
   seatIndex: number
+  isBettor?: boolean
 }
 
-export function PlayerSeat({ seat, seatIndex }: PlayerSeatProps) {
+export function PlayerSeat({ seat, seatIndex, isBettor }: PlayerSeatProps) {
   const classes = [
     'player-seat',
     `seat-${seatIndex}`,
     seat.isHero ? 'hero' : '',
     seat.isActive ? 'active' : '',
+    isBettor ? 'bettor' : '',
     seat.status === 'Folded' ? 'folded' : '',
     seat.status && seat.status !== 'Folded' ? 'has-action' : '',
   ].filter(Boolean).join(' ')
@@ -33,7 +35,7 @@ export function PlayerSeat({ seat, seatIndex }: PlayerSeatProps) {
           <span className="seat-name">{seat.name}</span>
           <span className="seat-position">{seat.position}</span>
         </div>
-        <div className="seat-stack">{seat.stack.toFixed(1)} <small>BB</small></div>
+        <div className="seat-stack">{seat.stack.toFixed(2)} <small>BB behind</small></div>
         {seat.status && (
           <span className="seat-status">
             {seat.status !== 'Folded' && <i aria-hidden="true" />}

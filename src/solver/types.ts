@@ -1,4 +1,4 @@
-import type { Decision, PokerAction, TrainingScenario } from '../types'
+import type { Decision, PokerAction, TrainingScenario } from '../types.ts'
 
 export interface SolverAction {
   action: PokerAction
@@ -13,7 +13,8 @@ export interface SolverAction {
 export interface SolverResult {
   scenarioId: string
   engine: string
-  fidelity: 'estimated' | 'exact'
+  fidelity: 'estimated' | 'exact' | 'solved'
+  convergence?: { exploitabilityBb: number; targetExploitabilityBb: number }
   actions: SolverAction[]
   explanation: string
   assumptions: string[]

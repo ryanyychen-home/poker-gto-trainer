@@ -47,7 +47,7 @@ export interface StreetSnapshot {
 
 export interface TrainingScenario {
   id: string
-  source: 'demo' | 'pokerbench' | 'solver'
+  source: 'demo' | 'pokerbench' | 'solver' | 'simulation'
   street: Street
   handNumber: number
   totalHands?: number
@@ -62,6 +62,7 @@ export interface TrainingScenario {
   effectiveStack: number
   referenceDecision?: ReferenceDecision
   streetSnapshots?: Partial<Record<Street, StreetSnapshot>>
+  currentWager?: { position: Position; action: 'bet' | 'raise'; amount: number; isAllIn: boolean; toCall: number }
 }
 
 export interface Decision {

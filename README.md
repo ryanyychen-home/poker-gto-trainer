@@ -1,18 +1,30 @@
 # RangeLab — Poker GTO Trainer
 
-A phased six-max No-Limit Hold'em training app built with React, TypeScript, Vite, and Tailwind CSS v4. The current build includes the full table, PokerBench scenarios, and post-decision policy and EV-loss estimates.
+A Hold'em practice app built with React, TypeScript, Vite and Tailwind CSS. Full
+hand mode plays six-handed preflop through later streets against disclosed
+simulated opponents. Solved spots mode serves real precomputed heads-up DCFR
+strategies and action EVs. Both run entirely in the browser; offline solver
+generation stays on the Windows PC.
 
 ## Roadmap
 
-- **Phase 1 — UI:** responsive six-handed table, board and hole cards, hand context, action history, bet sizing, and complete decision controls.
-- **Phase 2 — PokerBench:** complete. The app loads a deterministic local sample of 500 Apache-2.0 PokerBench scenarios, normalizes them into `TrainingScenario`, rotates hero to bottom-center, serves a new random spot after each decision, and reconstructs clickable street-by-street table snapshots.
-- **Phase 3 — Solver baseline:** PokerBench-anchored per-action frequency estimates, relative EV loss, decision grades, and explanations behind a replaceable solver interface.
-- **Phase 4 — Sessions:** 10-hand, 100-hand, and infinite modes with cumulative EV loss and leak summaries.
+- **Full hand:** six-player preflop betting, variable callers and raises, all streets, showdown, side pots and all-ins. Starting street choices include Preflop, Flop, Turn and River; the hero can occupy any of the six positions. Opponent responses depend on cards, position and bet size and are explicitly simulated, without GTO grades or invented EVs.
+- **Solved spots:** 9,678 real training decisions from 72 converged solves, action frequencies and EV differences, street/position filters, first-attempt totals and retries. Choosing Preflop opens full-hand mode because the library contains no solved preflop spots.
+- **Street review:** click an earlier street to view its board, pot, stacks and action state. Full hands retain genuine snapshots and pause while reviewing; a prior hero decision supports trying another line with the same deal. Solved studies reconstruct the known prior setup and action line, preserving the live decision and its feedback. Review headings summarize visible actions and pot/call context.
+- **Library:** three matchups, eight flop textures and independently re-solved reached turn/river subgames. Counts: 2,634 flop, 3,450 turn, 3,594 river decisions.
+- **Next:** validated preflop/multiway solver coverage for full hands, saved sessions, missed-spot review, broader sizing menus and ranges. See [full-hand implementation and limits](docs/full-hand-training.md).
+
+Starting ranges are authored study presets, not a solved preflop equilibrium. Results are conditional on those ranges and the configured betting tree. The initial corpus is rake-free, uses a 75%-pot bet menu plus all-in, 3x raises and a one-raise cap per street. It solves to at most 0.25%-of-pot tree exploitability. These are approximate equilibria of the configured heads-up games.
 
 ## Run locally
 
+Live deployment: [poker.uuchen.dev](https://poker.uuchen.dev).
+Full-hand mode is simulated, not GTO-solved. Only Solved spots uses the exported
+heads-up strategies. The full-hand dealer can generate fresh hands continuously;
+the 9,678 library entries are individual solved decisions, not complete hands.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -21,10 +33,72 @@ Build and lint:
 ```bash
 npm run build
 npm run lint
+npm test
 ```
+
+## Deployment
+
+The GitHub Actions workflow verifies tests, lint, the production build and the
+packaged static site, then publishes a commit-tagged GHCR image. It records that
+version in `k8s/deployment.yaml`; Argo CD manages `k8s/` through the server repo's
+`apps/poker-gto-trainer.yaml`. GHCR must allow anonymous pulls, as with the other
+public apps. No solver or GPU runs on the VPS.
+
+The nginx container runs without root, with a read-only filesystem and a small
+temporary volume. HTML and the library manifest revalidate; hashed assets and
+solution batches use immutable caching. JSON compression reduces library traffic.
+The namespace is `poker-gto-trainer` and the ingress is `poker.uuchen.dev`.
 
 ## Data architecture
 
-The UI consumes a source-neutral `TrainingScenario`. Solver output remains a separate domain object because PokerBench labels contain only the dominant action—not the original mixed strategy, counterfactual EVs, or player ranges. `src/solver/pokerBenchSolver.ts` is therefore explicitly an estimator and can be replaced by a range-aware CFR adapter without changing the trainer UI.
+### Offline solution library
+
+Solutions are generated on Ryan's Windows PC (Ryzen 9 9900X, 12 cores,
+32 GB RAM, RTX 5070 Ti with 16 GB VRAM). The initial library contains 47 batches
+totalling 7,039,306 bytes (about 1,068,527 bytes if gzip transport is enabled).
+The client checks batch SHA-256 hashes and loads only the requested batch, with
+a two-batch cache. It avoids repeating spots within the filtered pool until
+that pool is exhausted. Loading failures are shown explicitly.
+
+Generate with a CUDA-capable GTOpen server executable:
+
+```powershell
+npm run solutions:generate -- path/to/gto-server.exe path/to/work-directory
+npm run solutions:import -- path/to/work-directory/decisions.json
+```
+
+The generator starts its own loopback-only solver, enforces memory/time budgets,
+records inputs and convergence data, and stops that process on exit. Place the
+NVIDIA NVRTC DLL directory on PATH for the generation process. The app and VPS
+do not need CUDA, Rust or the solver executable. See [the solver pipeline](docs/solver-pipeline.md)
+for the pinned engine, setup, quality gates and limitations.
+
+`npm run solutions:import -- path/to/decisions.json` validates an array of
+`SolvedDecision` records defined in `src/solver/library.ts`, writes content-hashed
+batches of at most 250 decisions to `public/data/solutions`, and publishes a manifest
+last. It reports measured JSON and gzip sizes, distinct tree counts, street
+coverage and projected storage for larger libraries. It rejects duplicate
+decisions, invalid cards, mismatched action sizes, incomplete provenance and
+solves that did not reach their declared convergence target. Validation checks
+the export contract; it does not independently prove solver correctness.
+
+Each record carries its ranges, tree configuration, rake and exploitability in
+big blinds. Action EVs must share a baseline within a decision, so EV loss can
+be computed by subtraction. Only fixed actions from the solved betting tree may
+be offered. These are finite-tolerance solutions to that configured game.
+
+The version-2 batch format stores shared ranges/tree context once per group;
+each holding retains its own strategy, EVs and sampling measurements. Node.js
+24+ runs the generator, importer and test runner. Synthetic test fixtures are
+never training data. `generation-report.json` records every successful study.
+
+The UI consumes `TrainingScenario` separately from its `SolverResult`. Solved
+practice uses the real library via `src/solver/precomputed.ts`. The original
+PokerBench sample and estimator remain as development references and are not
+an automatic fallback for failed solver data. Earlier states in the initial study
+presets are reconstructed from their known setup and recorded line. Historical
+sizes use rounded export labels; live action EVs and sizes retain their saved
+precision. The live action panel stays mounted during review, preserving its
+feedback. Practice totals and full hands last for the current visit only.
 
 `npm run data:build` downloads the official PokerBench test CSVs and regenerates `public/data/pokerbench-sample.json`. Attribution and licensing details are in `public/data/NOTICE.md`.

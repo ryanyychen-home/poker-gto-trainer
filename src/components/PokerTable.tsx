@@ -1,6 +1,8 @@
 import { PlayingCard } from './PlayingCard'
 import { PlayerSeat } from './PlayerSeat'
 import type { TrainingScenario } from '../types'
+import { formatBb, getBettingContext } from '../bettingContext'
+import { HeroHolding } from './HeroHolding'
 
 interface PokerTableProps {
   scenario: TrainingScenario
@@ -8,6 +10,7 @@ interface PokerTableProps {
 
 export function PokerTable({ scenario }: PokerTableProps) {
   const heroIndex = scenario.seats.findIndex((seat) => seat.isHero)
+  const betting = getBettingContext(scenario)
 
   const visualSeatIndex = (seatIndex: number) => {
     if (heroIndex === -1) return seatIndex
@@ -17,12 +20,12 @@ export function PokerTable({ scenario }: PokerTableProps) {
   }
 
   return (
-    <section className="table-stage" aria-label="Six-handed poker table">
+    <><section className="table-stage" aria-label="Six-handed poker table">
       <div className="table-rail">
         <div className="table-felt">
           <div className="felt-grain" />
           <div className="table-center">
-            <div className="pot-label">POT <strong>{scenario.pot.toFixed(1)} BB</strong></div>
+            <div className="pot-label">CURRENT POT <strong>{formatBb(scenario.pot)} BB</strong></div>
             <div className="community-cards">
               {scenario.board.map((card) => <PlayingCard card={card} key={`${card.rank}-${card.suit}`} />)}
               {Array.from({ length: 5 - scenario.board.length }).map((_, index) => (
@@ -33,9 +36,12 @@ export function PokerTable({ scenario }: PokerTableProps) {
           </div>
         </div>
       </div>
-      {scenario.seats.map((seat, index) => (
-        <PlayerSeat seat={seat} seatIndex={visualSeatIndex(index)} key={seat.position} />
-      ))}
+      {scenario.seats.map((seat, index) => {
+        const lastActor = betting.lastAction?.position === seat.position
+        return <PlayerSeat seat={lastActor ? { ...seat, status: betting.lastAction!.label } : seat} seatIndex={visualSeatIndex(index)} key={seat.position} isBettor={lastActor && betting.toCall > 0} />
+      })}
     </section>
+    {scenario.seats[heroIndex]?.cards && <HeroHolding cards={scenario.seats[heroIndex].cards} board={scenario.board} />}
+    </>
   )
 }

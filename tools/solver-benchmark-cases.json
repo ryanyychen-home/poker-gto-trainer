@@ -1,0 +1,47 @@
+[
+  {
+    "id": "river-rainbow",
+    "spot": {
+      "board": "Kh7d2c9s3h",
+      "range_oop": "JJ-22,AQs-A2s,AQo-AJo,KTs+,QTs+,JTs,T9s,98s,87s,76s,65s,54s,KQo",
+      "range_ip": "22+,A2s+,K9s+,Q9s+,J9s+,T8s+,98s,87s,76s,65s,A9o+,KTo+,QTo+,JTo",
+      "tree": {
+        "starting_pot": 5.5, "effective_stack": 97.5,
+        "rake_pct": 0, "rake_cap": 0,
+        "oop": [{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]}],
+        "ip": [{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]}],
+        "allin_threshold": 0.67, "add_allin": true, "max_raises": 1
+      }
+    }
+  },
+  {
+    "id": "turn-rainbow",
+    "spot": {
+      "board": "Kh7d2c9s",
+      "range_oop": "JJ-22,AQs-A2s,AQo-AJo,KTs+,QTs+,JTs,T9s,98s,87s,76s,65s,54s,KQo",
+      "range_ip": "22+,A2s+,K9s+,Q9s+,J9s+,T8s+,98s,87s,76s,65s,A9o+,KTo+,QTo+,JTo",
+      "tree": {
+        "starting_pot": 5.5, "effective_stack": 97.5,
+        "rake_pct": 0, "rake_cap": 0,
+        "oop": [{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]}],
+        "ip": [{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]}],
+        "allin_threshold": 0.67, "add_allin": true, "max_raises": 1
+      }
+    }
+  },
+  {
+    "id": "flop-rainbow",
+    "spot": {
+      "board": "Kh7d2c",
+      "range_oop": "JJ-22,AQs-A2s,AQo-AJo,KTs+,QTs+,JTs,T9s,98s,87s,76s,65s,54s,KQo",
+      "range_ip": "22+,A2s+,K9s+,Q9s+,J9s+,T8s+,98s,87s,76s,65s,A9o+,KTo+,QTo+,JTo",
+      "tree": {
+        "starting_pot": 5.5, "effective_stack": 97.5,
+        "rake_pct": 0, "rake_cap": 0,
+        "oop": [{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]}],
+        "ip": [{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]},{"bet":[{"PotPct":75}],"raise":[{"PrevMult":3}]}],
+        "allin_threshold": 0.67, "add_allin": true, "max_raises": 1
+      }
+    }
+  }
+]

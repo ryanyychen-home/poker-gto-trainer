@@ -7,21 +7,25 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "data:build": "node tools/build-pokerbench-sample.mjs",
+    "solutions:import": "node tools/import-solutions.ts",
+    "solutions:generate": "node tools/generate-library.ts",
+    "test": "tsc -p tsconfig.tools.json && node --test tests/*.test.ts",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
     "@tailwindcss/vite": "latest",
     "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "typescript": "latest",
+    "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "lucide-react": "latest",
-    "tailwindcss": "latest"
+    "tailwindcss": "latest",
+    "typescript": "latest",
+    "vite": "latest"
   },
   "devDependencies": {
     "@eslint/js": "latest",
+    "@types/node": "^24.19.5",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "eslint": "latest",

@@ -7,16 +7,17 @@ interface StreetNavigatorProps {
   currentStreet: Street
   selectedStreet: Street
   onSelect: (street: Street) => void
+  availableStreets?: Street[]
 }
 
-export function StreetNavigator({ currentStreet, selectedStreet, onSelect }: StreetNavigatorProps) {
+export function StreetNavigator({ currentStreet, selectedStreet, onSelect, availableStreets }: StreetNavigatorProps) {
   const currentIndex = streets.indexOf(currentStreet)
 
   return (
     <nav className="street-navigator" aria-label="Hand streets">
       {streets.map((street, index) => {
-        const isAvailable = index <= currentIndex
-        const isComplete = index < currentIndex
+        const isAvailable = availableStreets ? availableStreets.includes(street) : index <= currentIndex
+        const isComplete = index < currentIndex && isAvailable
         const isSelected = street === selectedStreet
         const isCurrent = street === currentStreet
 
