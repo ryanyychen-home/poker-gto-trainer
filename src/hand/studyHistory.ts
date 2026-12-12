@@ -6,13 +6,13 @@ import { handScenario } from './display.ts'
  * library. Printed historical sizes have cent-BB precision; live solve data stays
  * untouched. Unsupported study formats return no fabricated snapshots.
  */
-export function studySnapshots(scenario: TrainingScenario): Partial<Record<Street, StreetSnapshot>> {
-  if (scenario.streetSnapshots) return scenario.streetSnapshots
-  if (scenario.source !== 'solver' || scenario.street === 'Preflop') return {}
+function reconstructStudy(scenario: TrainingScenario): { snapshots: Partial<Record<Street, StreetSnapshot>>; replay: TrainingScenario[] } | undefined {
+  if (scenario.streetSnapshots) return { snapshots: scenario.streetSnapshots, replay: [] }
+  if (scenario.source !== 'solver' || scenario.street === 'Preflop') return
   const start = scenario.contextLabel.match(/(\d+) BB start/)
   const supported = /^(BB vs BTN|BB vs CO|SB vs BTN) · (Single-raised pot|3-bet pot)/.test(scenario.contextLabel)
   const hero = scenario.seats.findIndex(seat => seat.isHero)
-  if (!supported || !start || hero < 0 || !scenario.seats[hero].cards) return {}
+  if (!supported || !start || hero < 0 || !scenario.seats[hero].cards) return
   try {
     const hole = scenario.seats[hero].cards!
     const reserved = [...hole, ...scenario.board]
@@ -41,17 +41,26 @@ export function studySnapshots(scenario: TrainingScenario): Partial<Record<Stree
     capture(state)
     state = dealNextStreet(state)
     const beginning = scenario.actionHistory.findIndex(line => /^Flop\b/.test(line))
-    if (beginning < 0) return {}
+    if (beginning < 0) return
     for (const text of scenario.actionHistory.slice(beginning + 1)) {
       if (/^Dealt\b/.test(text)) { capture(state); state = dealNextStreet(state); continue }
       const match = text.match(/^(UTG|HJ|CO|BTN|SB|BB):\s*(Check|Bet|Raise|All-in|Call|Fold)(?:\s+(\d+(?:\.\d+)?))?/i)
       if (!match) continue
-      if (state.actor !== POSITIONS.indexOf(match[1] as typeof POSITIONS[number])) return {}
+      if (state.actor !== POSITIONS.indexOf(match[1] as typeof POSITIONS[number])) return
       const verb = match[2].toLowerCase()
       if (verb === 'all-in') state = act(state, { action: state.currentBet === 0 ? 'bet' : 'raise', amount: state.players[state.actor!].stack + state.players[state.actor!].committed })
       else if (verb === 'bet' || verb === 'raise') state = act(state, { action: verb, amount: Math.round(Number(match[3]) * BB) })
       else state = act(state, { action: verb as 'check' | 'call' | 'fold' })
     }
-    return snapshots
-  } catch { return {} }
+    const replay = state.frames.map(frame => ({ ...handScenario(state, frame), availableActions: [] }))
+    replay.push({ ...scenario, availableActions: [] })
+    return { snapshots, replay }
+  } catch { return }
+}
+
+export function studySnapshots(scenario: TrainingScenario): Partial<Record<Street, StreetSnapshot>> {
+  return reconstructStudy(scenario)?.snapshots ?? {}
+}
+export function studyReplay(scenario: TrainingScenario): TrainingScenario[] {
+  return reconstructStudy(scenario)?.replay ?? []
 }

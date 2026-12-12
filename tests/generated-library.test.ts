@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { validateManifest, createLibraryClient } from '../src/data/solutions.ts'
 import { unpackBatch } from '../src/data/solutionBatch.ts'
 import { validateSolvedDecision } from '../src/solver/library.ts'
-import { studySnapshots } from '../src/hand/studyHistory.ts'
+import { studyReplay, studySnapshots } from '../src/hand/studyHistory.ts'
 import { STREETS } from '../src/hand/engine.ts'
 
 test('published library has valid hashes, unique decisions, reached quality gates and complete coverage', async () => {
@@ -41,6 +41,20 @@ test('published library has valid hashes, unique decisions, reached quality gate
       if (!reviewed.has(key)) {
         reviewed.add(key)
         const snapshots = studySnapshots(entry.scenario)
+        const replay = studyReplay(entry.scenario)
+        assert.ok(replay.length >= 7, `Missing replay for ${key}`)
+        assert.equal(replay[0].street, 'Preflop')
+        assert.equal(replay[0].pot, 1.5)
+        assert.equal(replay.at(-1)!.pot, entry.scenario.pot)
+        assert.equal(replay.at(-1)!.street, entry.scenario.street)
+        let previousBoardLength = 0
+        for (const frame of replay) {
+          assert.ok(frame.board.length >= previousBoardLength)
+          assert.deepEqual(frame.board, entry.scenario.board.slice(0, frame.board.length))
+          assert.ok(frame.seats.every(seat => !seat.cards || seat.isHero))
+          assert.deepEqual(frame.seats.find(seat => seat.isHero)!.cards, entry.scenario.seats.find(seat => seat.isHero)!.cards)
+          previousBoardLength = frame.board.length
+        }
         const index = STREETS.indexOf(entry.scenario.street)
         assert.equal(Object.keys(snapshots).length, index, `Missing earlier states for ${key}`)
         for (const [street, snapshot] of Object.entries(snapshots)) {

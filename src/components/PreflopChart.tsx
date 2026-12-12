@@ -4,9 +4,9 @@ import data from '../data/preflop-charts.json'
 
 const ranks = 'AKQJT98765432'
 const handOrder = [...ranks].flatMap((a, row) => [...ranks].map((b, col) => row === col ? a + b : row < col ? a + b + 's' : b + a + 'o'))
-export function PreflopChart({ cards, position }: { cards: CardValue[]; position: Position }) {
+export function PreflopChart({ cards, position, initialId }: { cards: CardValue[]; position: Position; initialId?: string }) {
   const defaultId = position === 'BB' ? 'BB-vs-BTN' : `${position}-open`
-  const [chartId, setChartId] = useState(defaultId)
+  const [chartId, setChartId] = useState(initialId ?? defaultId)
   const [picked, setPicked] = useState<string | null>(null)
   const chart = data.charts.find(chart => chart.id === chartId) ?? data.charts[0]
   const values = chart.hands as Record<string, number[]>

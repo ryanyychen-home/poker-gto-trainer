@@ -37,9 +37,10 @@ export function PlayerSeat({ seat, seatIndex, isBettor }: PlayerSeatProps) {
         </div>
         <div className="seat-stack">{seat.stack.toFixed(2)} <small>BB behind</small></div>
         {seat.status && (
-          <span className="seat-status">
+          <span className="seat-status" aria-label={seat.status}>
             {seat.status !== 'Folded' && <i aria-hidden="true" />}
-            {seat.status}
+            <span className="seat-status-full">{seat.status}</span>
+            <span className="seat-status-short">{seat.status.replace(/^Raised to /, 'Raise ').replace(/^Called /, 'Call ').replace(/^Checked$/, 'Check')}</span>
           </span>
         )}
       </div>

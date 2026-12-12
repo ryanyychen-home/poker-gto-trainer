@@ -60,6 +60,7 @@ export interface TrainingScenario {
   prompt: string
   contextLabel: string
   effectiveStack: number
+  preflopChartId?: string
   referenceDecision?: ReferenceDecision
   streetSnapshots?: Partial<Record<Street, StreetSnapshot>>
   currentWager?: { position: Position; action: 'bet' | 'raise'; amount: number; isAllIn: boolean; toCall: number }

@@ -455,3 +455,68 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
 .outs-panel .chart-note, .outs-panel .chart-assumptions { font-size: 11px; color: #aabb9f; line-height: 1.65; }
 .chart-note a { text-decoration: underline; color: #cee5b7; }
 @media (max-width: 760px) { .preflop-grid button { font-size: clamp(7px, 2.2vw, 11px); } }
+.seat-status-short { display: none; }
+.practice-home { max-width: 1120px; padding-top: clamp(35px, 7vw, 90px); }
+.home-intro { max-width: 720px; margin-bottom: 36px; }
+.home-intro h1 { font-size: clamp(27px, 4vw, 46px); line-height: 1.2; letter-spacing: -1.3px; margin: 14px 0; }
+.home-intro > p { font-size: 15px; line-height: 1.8; color: #9bad9f; }
+.mode-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.practice-card { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: clamp(22px, 3vw, 34px); background: linear-gradient(145deg, #19251c, #101813); border: 1px solid #364635; border-radius: 18px; cursor: pointer; min-width: 0; }
+.practice-card:hover { border-color: var(--lime); background: #1b2a1d; }
+.practice-card > svg { color: var(--lime); margin-bottom: 24px; }
+.practice-card h2 { font-size: 25px; margin: 10px 0; }
+.practice-card p { font-size: 13px; color: #b0bfb1; line-height: 1.8; margin: 0 0 22px; }
+.practice-card > strong { display: flex; gap: 9px; align-items: center; margin-top: auto; padding-top: 22px; color: var(--lime); font-size: 13px; }
+.mode-disclosure { font-size: 11px; color: #9eae99; line-height: 1.7; }
+.study-card { border-color: #637b3a; }
+.home-footnote { color: #7f947e; font-size: 11px; line-height: 1.8; margin-top: 24px; }
+.home-back { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; margin-bottom: 30px; color: #aec09f; font-size: 12px; cursor: pointer; }
+.home-tagline { font-size: 11px; color: #92a48e; }
+.street-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.street-cards .practice-card { padding: 23px; }
+.street-card-number { font: 500 13px 'DM Mono', monospace; color: #8aab63; margin-bottom: 18px; }
+.street-cards .practice-card h2 { font-size: 22px; }
+.street-cards .practice-card > strong { font-size: 11px; }
+.preflop-practice { max-width: 1120px; }
+.preflop-spot-title { font-size: 13px; color: #c5d5b9; margin: 15px 0 0; }
+.preflop-decision { margin-bottom: 30px; }
+.preflop-decision h2 { font-size: 21px; line-height: 1.4; }
+.preflop-decision p { font-size: 12px; line-height: 1.8; color: #b1c2a7; }
+.preflop-source { padding-top: 14px; border-top: 1px solid var(--line); }
+.preflop-source a { text-decoration: underline; color: #d1e6ba; }
+@media (max-width: 900px) { .street-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .seat-status-full { display: none; }
+  .seat-status-short { display: inline; min-width: 0; }
+  .player-seat.has-action .seat-status, .player-seat.bettor.has-action .seat-status {
+    width: 100%; max-width: 100%; white-space: normal; font-size: 8px; line-height: 11px;
+    padding: 4px 3px; gap: 3px; justify-content: center; text-align: center; overflow-wrap: anywhere;
+  }
+  .player-seat.has-action .seat-status i { flex-shrink: 0; width: 4px; height: 4px; }
+  .practice-home { padding-top: 30px; }
+  .home-intro { margin-bottom: 24px; }
+  .home-intro > p { font-size: 13px; }
+  .mode-cards { grid-template-columns: 1fr; gap: 14px; }
+  .practice-card > svg { margin-bottom: 15px; }
+  .practice-card h2 { font-size: 22px; }
+  .practice-card p { margin-bottom: 14px; }
+  .practice-card > strong { padding-top: 16px; }
+  .street-cards { gap: 10px; }
+  .street-cards .practice-card { padding: 18px 13px; }
+  .street-cards .practice-card h2 { font-size: 19px; }
+  .street-cards .practice-card p { font-size: 11px; }
+  .street-cards .practice-card > strong { font-size: 10px; gap: 5px; }
+  .preflop-practice .library-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .preflop-practice .table-stage { margin-top: 90px; }
+}
+.replay-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 15px 0 0; position: relative; z-index: 5; min-height: 38px; }
+.replay-controls button { cursor: pointer; }
+.replay-controls button:disabled { opacity: .4; cursor: default; }
+.replay-controls p { flex-basis: 100%; font-size: 12px; line-height: 1.6; color: #d4e6c4; margin: 3px 0 0; }
+.replay-progress, .replay-note { font-size: 10px; color: #91a386; }
+.replay-icon { border: 1px solid #3e4e37; background: #172113; border-radius: 8px; padding: 10px; display: flex; }
+@media (max-width: 760px) {
+  .replay-controls .secondary-button { padding: 9px; font-size: 10px; }
+  .replay-controls + .table-stage { margin-top: 90px; }
+  .replay-note { font-size: 9px; }
+}

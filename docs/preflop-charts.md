@@ -26,3 +26,12 @@ notice on https://artgto.com/learn/ranges/mp/vs-utg-open/ .
 
 The charts are externally published references; their convergence was not
 independently measured here. They do not make six-handed full-hand play GTO-solved.
+
+The landing page's Solved Spots → Preflop opens dedicated chart drills. Each drill
+reconstructs the selected unopened/single-open state with the correct hero position,
+2 BB open (SB 3 BB), folds before the hero and random hole cards. Sampling balances
+continuing-range and folding-range examples for learning, rather than measuring a
+natural-deal win rate. Feedback reports the chosen action's chart frequency; it
+does not fabricate EVs or mark a valid minority-frequency action as wrong. Replay
+shows the preflop sequence before the decision. The other three streets use the
+independently exported postflop library, not these chart presets.
