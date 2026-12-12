@@ -436,3 +436,22 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
 .outs-panel .out-card.red { color: #b72729; }
 .outs-method { margin-top: 14px; font-size: 11px; color: #a7b89b; }
 .outs-method summary { padding: 8px 0; cursor: pointer; }
+.preflop-chart { max-width: 550px; margin: auto; }
+.preflop-chart h3 { margin: 0 0 12px; font-size: 16px; }
+.preflop-chart label { display: grid; gap: 6px; font-size: 11px; color: #a6ba9d; }
+.preflop-chart select { width: 100%; min-width: 0; padding: 10px; color: #edf4e8; border: 1px solid #405438; border-radius: 8px; background: #122014; font: inherit; font-size: 12px; }
+.chart-legend { display: flex; gap: 18px; margin: 12px 0; }
+.chart-legend span { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+.chart-legend i { width: 10px; height: 10px; border-radius: 2px; }
+.chart-legend .raise { background: #b45530; }
+.chart-legend .call { background: #317149; }
+.chart-legend .fold { background: #304151; }
+.preflop-grid { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; padding: 3px; }
+.preflop-grid button { min-width: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 2px; color: white; font: 600 clamp(7px, 1.1vw, 12px) 'DM Mono', monospace; cursor: pointer; text-shadow: 0 1px 2px #000; }
+.preflop-grid .your-cards { outline: 2px solid var(--lime); outline-offset: 0; z-index: 1; }
+.preflop-grid .selected { box-shadow: inset 0 0 0 2px white; }
+.chart-hand-detail { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; border: 1px solid #405438; border-radius: 8px; padding: 12px; font-size: 12px; }
+.chart-hand-detail strong { flex-basis: 100%; color: var(--lime); }
+.outs-panel .chart-note, .outs-panel .chart-assumptions { font-size: 11px; color: #aabb9f; line-height: 1.65; }
+.chart-note a { text-decoration: underline; color: #cee5b7; }
+@media (max-width: 760px) { .preflop-grid button { font-size: clamp(7px, 2.2vw, 11px); } }

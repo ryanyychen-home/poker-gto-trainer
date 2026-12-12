@@ -1,0 +1,32 @@
+import { useState } from 'react'
+import type { CardValue, Position } from '../types'
+import data from '../data/preflop-charts.json'
+
+const ranks = 'AKQJT98765432'
+const handOrder = [...ranks].flatMap((a, row) => [...ranks].map((b, col) => row === col ? a + b : row < col ? a + b + 's' : b + a + 'o'))
+export function PreflopChart({ cards, position }: { cards: CardValue[]; position: Position }) {
+  const defaultId = position === 'BB' ? 'BB-vs-BTN' : `${position}-open`
+  const [chartId, setChartId] = useState(defaultId)
+  const [picked, setPicked] = useState<string | null>(null)
+  const chart = data.charts.find(chart => chart.id === chartId) ?? data.charts[0]
+  const values = chart.hands as Record<string, number[]>
+  const ordered = cards.map(card => card.rank === '10' ? 'T' : card.rank).sort((a, b) => ranks.indexOf(a) - ranks.indexOf(b))
+  const heroHand = ordered[0] === ordered[1] ? ordered.join('') : ordered.join('') + (cards[0].suit === cards[1].suit ? 's' : 'o')
+  const selected = picked ?? heroHand
+  const frequencies = values[selected]
+  const aggressive = chart.opener ? '3-Bet' : 'Raise'
+  const percent = (value: number) => `${(value * 100).toFixed(1)}%`
+  return <div className="preflop-chart">
+    <h3>GTO Preflop Chart</h3>
+    <label>Study spot<select value={chart.id} onChange={event => { setChartId(event.target.value); setPicked(null) }}>{data.charts.map(item => <option key={item.id} value={item.id}>{item.hero} · {item.opener ? `Facing ${item.opener} open` : 'Open first in'}</option>)}</select></label>
+    <p className="chart-assumptions">{data.assumptions}</p>
+    <div className="chart-legend"><span><i className="raise" />{aggressive}</span><span><i className="call" />Call</span><span><i className="fold" />Fold</span></div>
+    <div className="preflop-grid" aria-label="Preflop hand frequencies">{handOrder.map(hand => {
+      const [raise, call, fold] = values[hand]
+      return <button key={hand} className={`${hand === heroHand ? 'your-cards' : ''} ${hand === selected ? 'selected' : ''}`} aria-pressed={hand === selected} aria-label={`${hand}${hand === heroHand ? ', your hand' : ''}: ${aggressive} ${percent(raise)}, Call ${percent(call)}, Fold ${percent(fold)}`} onClick={() => setPicked(hand)} style={{ background: `linear-gradient(to right, #b45530 0% ${raise * 100}%, #317149 ${raise * 100}% ${(raise + call) * 100}%, #304151 ${(raise + call) * 100}% 100%)` }}>{hand}</button>
+    })}</div>
+    <div className="chart-hand-detail"><strong>{selected}{selected === heroHand ? ' · Your hand' : ''}</strong><span>{aggressive} {percent(frequencies[0])}</span><span>Call {percent(frequencies[1])}</span><span>Fold {percent(frequencies[2])}</span></div>
+    <p className="chart-note">Tap a hand for its frequencies. Your cards have a bright outline. This chart covers the selected opening or single-open spot; limps, callers, reraises and different bet sizes require other solutions.</p>
+    <p className="chart-note"><a href={data.url} target="_blank" rel="noreferrer">Source: ART/GTO ↗</a> · Published solver reference. Its rake differs from this zero-rake simulation. Full-hand opponents and feedback remain simulated.</p>
+  </div>
+}

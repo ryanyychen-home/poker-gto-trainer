@@ -1,0 +1,28 @@
+# Preflop chart references
+
+The preflop toggle displays twenty published ART/GTO charts: five raise-first-in
+ranges and fifteen responses to a single opening raise. It defaults to the hero's
+opening position, or BB versus BTN for the big blind. The user can select another
+chart and inspect any of the 169 hand classes. Suited hands are above the diagonal;
+offsuit hands below it. The hero's actual holding has a bright outline.
+
+Source: https://artgto.com/learn/ranges/ and its linked weighted GTO+ range files.
+The source identifies these as its own solver output for six-max, 100 BB, GGPoker
+Rush & Cash rake (5%, 3 BB cap), with 2 BB opens except SB's 3 BB open. HJ maps to
+MP and BTN to BU in the source files. This differs from the full-hand simulation's
+zero rake and arbitrary legal bet sizes. These charts are selectable study
+references, not live solutions for every branch or feedback grades.
+
+`node tools/import-preflop-charts.mjs` imports the weighted combos and averages
+them into 169 hand classes (6 pair, 4 suited, 12 offsuit combos). The committed JSON
+includes source URLs and SHA-256 hashes. The source viewer treats absent call files
+as raise-or-fold nodes; the importer records those absences explicitly. Frequencies
+are not rounded in storage; the UI rounds percentages to one decimal place.
+
+ART/GTO permits these ranges for personal study/play, not commercial use or paid
+products without its written permission. This is Ryan's free personal study app;
+retain attribution and obtain permission before any paid/commercial use. See the
+notice on https://artgto.com/learn/ranges/mp/vs-utg-open/ .
+
+The charts are externally published references; their convergence was not
+independently measured here. They do not make six-handed full-hand play GTO-solved.

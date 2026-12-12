@@ -1,17 +1,19 @@
 import { useId, useState } from 'react'
-import type { CardValue } from '../types'
+import type { CardValue, Position } from '../types'
 import { handName } from '../hand/handName'
 import { drawingOuts } from '../hand/outs'
+import { PreflopChart } from './PreflopChart'
 
-export function HeroHolding({ cards, board }: { cards: CardValue[]; board: CardValue[] }) {
+export function HeroHolding({ cards, board, position }: { cards: CardValue[]; board: CardValue[]; position: Position }) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
-  const outs = open ? drawingOuts(cards, board) : null
+  const preflop = board.length === 0
+  const outs = open && !preflop ? drawingOuts(cards, board) : null
   const symbols = { clubs: '♣', diamonds: '♦', hearts: '♥', spades: '♠' }
   return <section className="hero-holding" aria-label="Your current hand">
-    <div className="holding-topline"><div><span>Your hand</span><strong>{handName(cards, board)}</strong></div><button aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>{open ? 'Hide outs' : 'Show outs'}</button></div>
+    <div className="holding-topline"><div><span>Your hand</span><strong>{handName(cards, board)}</strong></div><button aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>{preflop ? open ? 'Hide Chart' : 'Preflop Chart' : open ? 'Hide Outs' : 'Show Outs'}</button></div>
     {open && <div id={panelId} className="outs-panel">
-      {outs ? <><div className="outs-overview"><div><strong>{outs.total}</strong><span>Improving outs</span></div><div><strong>{(outs.probability * 100).toFixed(1)}%</strong><span>On the next card</span></div></div>
+      {preflop ? <PreflopChart key={position} cards={cards} position={position} /> : outs ? <><div className="outs-overview"><div><strong>{outs.total}</strong><span>Improving outs</span></div><div><strong>{(outs.probability * 100).toFixed(1)}%</strong><span>On the next card</span></div></div>
         <p className="outs-intro">Cards that can improve your made hand. They may also help opponents.</p>
         {outs.groups.length ? <ul className="outs-groups">{outs.groups.map(group => <li key={group.name}><div className="outs-group-title"><strong>{group.name}</strong><span>{group.cards.length} {group.cards.length === 1 ? 'out' : 'outs'}</span></div><div className="out-cards">{group.cards.map(card => <span className={`out-card ${card.suit === 'hearts' || card.suit === 'diamonds' ? 'red' : ''}`} aria-label={`${card.rank} of ${card.suit}`} key={`${card.rank}-${card.suit}`}>{card.rank}{symbols[card.suit]}</span>)}</div></li>)}</ul> : <p>No qualifying one-card improvements.</p>}
         <details className="outs-method"><summary>How these outs are counted</summary><p>Counts stronger hand categories and higher straight/flush high cards using your hole cards. Excludes kicker-only changes and board-only hands. Each card counts once, using only your cards and the visible board ({outs.unseen} unseen cards). These are not guaranteed winning outs or your chance to win the pot.</p></details>

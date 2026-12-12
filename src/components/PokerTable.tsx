@@ -41,7 +41,7 @@ export function PokerTable({ scenario }: PokerTableProps) {
         return <PlayerSeat seat={lastActor ? { ...seat, status: betting.lastAction!.label } : seat} seatIndex={visualSeatIndex(index)} key={seat.position} isBettor={lastActor && betting.toCall > 0} />
       })}
     </section>
-    {scenario.seats[heroIndex]?.cards && <HeroHolding cards={scenario.seats[heroIndex].cards} board={scenario.board} />}
+    {scenario.seats[heroIndex]?.cards && <HeroHolding cards={scenario.seats[heroIndex].cards} board={scenario.board} position={scenario.seats[heroIndex].position} />}
     </>
   )
 }
