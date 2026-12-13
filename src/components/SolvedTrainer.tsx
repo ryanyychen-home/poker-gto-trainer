@@ -105,10 +105,12 @@ export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?
           <ReplayControls replay={replay} onStart={() => setSelectedStreet(scenario.street)} />
           {reviewing && !replay.active && <section className="history-review-panel"><div><span className="eyebrow">Reviewing {selectedStreet}</span><h2>{summary?.headline}</h2><p>{summary?.detail}</p>{summary?.contribution && <p className="review-contribution">{summary.contribution}</p>}<p className="review-aggressor">{summary?.aggressor}</p></div><button onClick={() => setSelectedStreet(scenario.street)}>Return to {scenario.street} decision <ArrowRight size={15} /></button></section>}
           <PokerTable scenario={shownScenario!} />
+        </div>
+        <div className="decision-rail">
           <div className="decision-slot" hidden={reviewing}><ActionPanel key={`${spotNumber}-${scenario.id}`} scenario={scenario} result={result} onDecision={record} onNext={() => void next()} /></div>
           {!reviewing && <button className="skip-spot" onClick={() => void next()}>Skip spot <ArrowRight size={14} /></button>}
-        </div>
         <HandContext scenario={shownScenario!} solution={entry!.solution} reviewing={reviewing} />
+        </div>
       </div>}
     </main>
   </div>

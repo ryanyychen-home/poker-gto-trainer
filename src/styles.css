@@ -788,3 +788,119 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-home .home-intro h1 { font-size: 22px; }
   .practice-home .home-intro .eyebrow { font-size: 8px; }
 }
+
+/* Keep the table and decisions visible together; only secondary history scrolls. */
+@media (min-width: 761px) {
+  .session-screen { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .session-screen .trainer-header { min-height: 54px; flex-shrink: 0; padding: 7px clamp(18px, 3vw, 40px); gap: 12px; }
+  .session-screen .trainer-brand { margin-right: auto; font-size: 21px; }
+  .session-screen .trainer-brand > span:first-child { width: 30px; height: 30px; }
+  .session-screen .mobile-home-button { display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 6px 10px; border: 1px solid #405535; border-radius: 8px; font-size: 11px; background: #1b2819; cursor: pointer; }
+  .session-screen .mode-switch { padding: 3px; }
+  .session-screen .mode-switch button { padding: 7px 10px; font-size: 11px; }
+  .session-navigation { display: none; }
+  .solved-trainer { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  #trainer.practice-session { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 clamp(18px, 3vw, 40px) 10px; gap: 6px; }
+  .practice-session .library-toolbar { flex: 0 0 auto; padding: 7px 0; margin: 0; gap: 12px; }
+  .practice-session .library-toolbar h1 { font-size: 18px; margin: 3px 0; }
+  .practice-session .library-toolbar p { display: none; }
+  .practice-session .library-toolbar select { min-height: 32px; padding: 6px 22px 6px 9px; font-size: 11px; }
+  .practice-session .library-toolbar label, .practice-session .library-count { font-size: 10px; }
+  .practice-session .practice-stats { flex: 0 0 auto; padding: 0; min-height: 16px; font-size: 10px; gap: 14px; }
+  .practice-session .session-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; padding: 0; }
+  .practice-session .table-column { display: flex; flex-direction: column; min-height: 0; gap: 7px; }
+  .practice-session .decision-rail { min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .decision-rail > .hand-history-panel, .decision-rail > .hand-context-panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .decision-rail .hand-history-panel h2 { font-size: 14px; margin: 6px 0 10px; }
+  .decision-rail .hand-note { display: none; }
+  .decision-rail .action-history li { padding: 7px 0; font-size: 10px; }
+  .practice-session .street-navigator { flex: 0 0 32px; width: 100%; max-width: none; margin: 0; align-items: stretch; gap: 6px; }
+  .practice-session .street-step button { height: 32px; justify-content: center; padding: 4px 10px; border: 1px solid #34442c; border-radius: 7px; }
+  .practice-session .street-step button.selected { border-color: #9ab955; background: #24321b; }
+  .practice-session .street-node, .practice-session .street-connector, .practice-session .street-step small { display: none; }
+  .practice-session .street-name { font-size: 11px; }
+  .practice-session .replay-controls { flex: 0 0 auto; margin: 0; min-height: 30px; gap: 7px; }
+  .practice-session .replay-controls button { min-height: 30px; padding: 6px 9px; font-size: 10px; }
+  .practice-session .replay-controls p { font-size: 11px; margin: 0; }
+  .practice-session .replay-note { display: none; }
+  .practice-session .table-stage { flex: 1; min-height: 220px; aspect-ratio: auto; max-width: none; margin: 0; }
+  .practice-session .table-rail { inset: 52px 3%; padding: 7px; }
+  .practice-session .table-center { transform: none; }
+  .practice-session .street-label { display: none; }
+  .practice-session .pot-label { margin: 0 0 5px; padding: 3px 10px; font-size: 10px; }
+  .practice-session .pot-label strong { font-size: 16px; }
+  .practice-session .community-cards .playing-card, .practice-session .card-placeholder { width: clamp(34px, 3.2vw, 46px); padding: 5px; }
+  .practice-session .community-cards .card-rank { font-size: 15px; }
+  .practice-session .community-cards .card-suit { font-size: 20px; }
+  .practice-session .player-seat { width: 26%; max-width: 152px; }
+  .practice-session .seat-0 { top: 0; bottom: auto; left: 1%; }
+  .practice-session .seat-1 { top: 0; bottom: auto; left: 50%; }
+  .practice-session .seat-2 { top: 0; bottom: auto; right: 1%; }
+  .practice-session .seat-3 { top: auto; bottom: 0; right: 1%; }
+  .practice-session .seat-4 { top: auto; bottom: 0; left: 50%; }
+  .practice-session .seat-5 { top: auto; bottom: 0; left: 1%; }
+  .practice-session .seat-cards { display: none; }
+  .practice-session .seat-panel { min-height: 45px; padding: 5px 8px; }
+  .practice-session .seat-name { font-size: 12px; }
+  .practice-session .seat-position { font-size: 9px; }
+  .practice-session .seat-stack { margin-top: 3px; font-size: 14px; }
+  .practice-session .seat-stack small { font-size: 7px; }
+  .practice-session .player-seat .seat-status, .practice-session .player-seat.has-action .seat-status { top: auto; bottom: -23px; min-height: 20px; padding: 3px 6px; font-size: 9px; }
+  .practice-session .player-seat:is(.seat-3, .seat-4, .seat-5) .seat-status { top: -23px; bottom: auto; }
+  .practice-session .dealer-button { width: 18px; height: 18px; right: -4px; bottom: 34px; font-size: 8px; }
+  .practice-session .hero-holding { flex: 0 0 auto; margin: 0; padding: 6px 10px; width: 100%; }
+  .practice-session .mobile-hole-cards { display: flex; gap: 3px; }
+  .practice-session .mobile-hole-cards .playing-card.compact { width: 32px; height: 44px; }
+  .practice-session .holding-topline { gap: 10px; }
+  .practice-session .holding-name { flex: 1; min-width: 0; }
+  .practice-session .holding-name strong { font-size: 12px; }
+  .practice-session .holding-topline button { min-height: 34px; padding: 7px 10px; font-size: 10px; }
+  .practice-session .action-panel { flex: 0 0 auto; margin: 0; padding: 12px; width: 100%; border-radius: 10px; }
+  .practice-session .action-heading { margin-bottom: 8px; }
+  .practice-session .action-heading h2, .practice-session .preflop-decision h2, .practice-session .opponent-turn h2 { font-size: 16px; margin: 5px 0 8px; }
+  .practice-session .decision-timer { display: none; }
+  .practice-session .action-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+  .practice-session .action-button { min-width: 0; min-height: 44px; padding: 7px 4px; font-size: 11px; flex-wrap: wrap; }
+  .practice-session .action-button svg { display: none; }
+  .practice-session .action-panel > .details-button { margin-bottom: 8px; }
+  .practice-session .feedback-reference { gap: 5px; margin: 10px 0; }
+  .practice-session .feedback-reference > div { padding: 7px; }
+  .practice-session .feedback-reference > div > span { font-size: 9px; }
+  .practice-session .feedback-reference strong { font-size: 21px; margin: 6px 0; }
+  .practice-session .feedback-topline .eyebrow { font-size: 8px; }
+  .practice-session .feedback-source { font-size: 8px; padding: 4px; }
+  .practice-session .hand-decision-feedback .feedback-choice { margin: 7px 0; font-size: 11px; }
+  .practice-session .next-button { padding: 9px 10px; min-height: 38px; font-size: 11px; }
+  .practice-session .hand-decision-feedback .next-button { margin: 0; }
+  .practice-session .solver-engine, .practice-session .solver-strategy-header { display: none; }
+  .practice-session .solver-verdict-row h2 { font-size: 15px; }
+  .practice-session .solver-summary { margin-bottom: 10px; }
+  .practice-session .solver-action-row { padding: 7px; gap: 6px; }
+  .practice-session .solver-action-copy strong { font-size: 10px; }
+  .practice-session .solver-action-copy > span { font-size: 7px; }
+  .practice-session .solver-frequency { grid-template-columns: 1fr; gap: 5px; }
+  .practice-session .solver-frequency strong { font-size: 20px; }
+  .practice-session .decision-actions { gap: 5px; }
+  .practice-session .decision-actions button { min-height: 36px; padding: 7px; font-size: 10px; }
+  .practice-session .preflop-source { font-size: 9px; line-height: 1.4; padding-top: 8px; margin-top: 8px; }
+  .practice-session .preflop-spot-title { margin: 0; font-size: 12px; }
+  .practice-session .skip-spot { margin: 0; padding: 6px; font-size: 10px; }
+  .decision-rail:has(.solver-feedback) > .skip-spot { display: none; }
+  .practice-session .history-review-panel { margin: 0; padding: 10px; flex-shrink: 0; width: 100%; }
+  .practice-session .history-review-panel h2 { font-size: 14px; margin: 4px 0; }
+  .practice-session .history-review-panel p { font-size: 10px; margin: 3px 0; }
+  .practice-session.hand-ended .library-toolbar, .practice-session.hand-ended .street-navigator, .practice-session.hand-ended .practice-stats { display: none; }
+  .practice-session.hand-ended .table-stage { min-height: 330px; }
+  .practice-session .table-stage.reveal-cards + .hero-holding { display: none; }
+  .practice-session .reveal-cards .player-seat .seat-cards { display: flex; height: 50px; gap: 4px; }
+  .practice-session .reveal-cards .seat-cards .playing-card.compact { width: 36px; height: 50px; padding: 5px; }
+  .practice-session .reveal-cards .player-seat:is(.seat-0, .seat-1, .seat-2) .seat-cards { top: calc(100% + 4px); bottom: auto; }
+  .practice-session .reveal-cards .player-seat:is(.seat-3, .seat-4, .seat-5) .seat-cards { top: auto; bottom: calc(100% + 4px); }
+  .practice-session .reveal-cards .player-seat:is(.seat-0, .seat-1, .seat-2) .seat-status { top: calc(100% + 58px); bottom: auto; }
+  .practice-session .reveal-cards .player-seat:is(.seat-3, .seat-4, .seat-5) .seat-status { top: -78px; bottom: auto; }
+}
+@media (max-width: 760px) {
+  .practice-session .session-workspace { flex-direction: column; }
+  .practice-session .decision-rail { display: contents; }
+  .decision-rail:has(.solver-feedback) > .skip-spot { display: none; }
+}

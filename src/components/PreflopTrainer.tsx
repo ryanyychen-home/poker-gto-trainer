@@ -34,9 +34,11 @@ export function PreflopTrainer() {
       <label>Spot<select value={filter} onChange={event => { setFilter(event.target.value); next(event.target.value) }}><option value="All">All 20 charts</option>{charts.charts.map(chart => <option value={chart.id} key={chart.id}>{chart.hero} · {chart.opener ? `vs ${chart.opener} open` : 'Open first in'}</option>)}</select></label>
     </section>
     <div className="practice-stats"><span>Spot {spot.state.id}</span><span>{attempts} decisions this visit</span><span>Published chart reference · no action EVs</span></div>
+    <div className="session-workspace"><div className="table-column">
     <p className="preflop-spot-title">{spot.chart.hero} · {spot.chart.opener ? `Facing ${spot.chart.opener}'s ${spot.chart.opener === 'SB' ? '3' : '2'} BB open` : 'Action folded to you'}</p>
     <ReplayControls replay={replay} />
     <PokerTable scenario={replay.frame ?? scenario} />
+    </div><div className="decision-rail">
     <section className="action-panel preflop-decision" aria-label="Preflop decision" hidden={replay.active}>
       {choice === null ? <><span className="turn-indicator">Your turn · {spot.chart.hero}</span><h2>{spot.chart.opener ? 'Fold, call, or 3-bet?' : 'Open or fold?'}</h2><div className="action-buttons"><button className="action-button action-fold" onClick={() => decide(2)}>Fold</button>{spot.chart.opener && <button className="action-button action-call" onClick={() => decide(1)}>Call</button>}<button className="action-button action-raise" onClick={() => decide(0)}>{labels[0]}</button></div></> : <>
         <span className="eyebrow">Chart Mix · {hand}</span><p className="feedback-choice">Your choice: <strong>{labels[choice]}</strong></p>
@@ -46,5 +48,6 @@ export function PreflopTrainer() {
       <p className="preflop-source"><span className="preflop-source-full">{charts.assumptions}. </span><span className="preflop-source-short">100 BB · 5% rake · </span><a href={charts.url} target="_blank" rel="noreferrer">Source: ART/GTO ↗</a></p>
     </section>
     {choice === null && !replay.active && <button className="skip-spot" onClick={() => next()}>Skip Spot <ArrowRight size={14} /></button>}
+    </div></div>
   </main>
 }

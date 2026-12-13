@@ -126,6 +126,10 @@ Phone sessions use the available viewport for the table and decision controls.
 Action percentages stay visible; charts, outs, bet sizing, explanations and
 showdown results open in bounded dialogs. Longer optional details scroll
 inside the dialog rather than extending the play screen.
+Desktop sessions also fit the viewport: the table stays beside a decision rail,
+with secondary history/context scrolling within its remaining space. Compact
+headers and street controls replace the stacked layout. Hero cards remain in
+the holding bar, and charts, outs and bet sizing use dialogs on desktop too.
 The feedback control is an accessible sliding On/Off switch. Phone player
 panels emphasize positions, stacks and bet badges, with all action choices on
 one row. Earlier-street summaries show the hero's contribution on that street

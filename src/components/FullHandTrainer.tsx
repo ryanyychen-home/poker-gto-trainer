@@ -36,7 +36,7 @@ function HandActions({ state, onAction }: { state: HandState; onAction: (action:
   return <section className="action-panel">
     <div className="action-heading"><div><span className="turn-indicator"><i /> Your turn · {POSITIONS[state.hero]}</span>
       <h2>{legal.toCall > 0 ? `${bbText(legal.toCall)} BB to call` : `${state.street} · choose your action`}</h2></div></div>
-    {legal.canRaise && <ResponsiveDetails title="Bet Size" label={`Size: ${valid ? bbText(amount) : '—'} BB`}><div className="hand-sizing">
+    {legal.canRaise && <ResponsiveDetails title="Bet Size" label={`Size: ${valid ? bbText(amount) : '—'} BB`} alwaysCollapsible><div className="hand-sizing">
       <div className="bet-presets">{presets.map(preset => <button key={preset.amount} onClick={() => setSize(bbText(preset.amount))}>{preset.label}</button>)}</div>
       <label>{aggressive === 'raise' ? 'Raise to (total this street)' : 'Bet amount'}<span><input aria-label={aggressive === 'raise' ? 'Raise to in BB' : 'Bet amount in BB'} type="number" min={legal.minRaiseTo / BB} max={legal.maxRaiseTo / BB} step="0.01" value={size} onChange={event => setSize(event.target.value)} /> BB</span></label>
       {!valid && <p role="alert">Choose {bbText(legal.minRaiseTo)}–{bbText(legal.maxRaiseTo)} BB.</p>}
@@ -141,6 +141,8 @@ export function FullHandTrainer() {
           {historical?.actor === state.hero && historical.phase === 'betting' && <button onClick={() => { setState(rewindHand(state, historical)); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory(history => history.filter(item => item.logIndex < historical.logLength)); setUndoSteps([]) }}>Try another line · same deal</button>}
         </div></section>}
         <PokerTable scenario={scenario} />
+      </div>
+      <div className="decision-rail">
         {!reviewing && (pending ? <HandDecisionFeedback feedback={pending.feedback} onContinue={continueHand} nextLabel={pending.after.players[pending.after.hero].folded ? ended ? 'Session Result' : 'Next Hand' : pending.after.phase === 'complete' ? pending.after.result === 'showdown' ? 'Showdown' : 'Hand Result' : 'Next Decision'} /> : folded || state.phase === 'complete' ? <section className="action-panel hand-result"><span className="eyebrow">{ended ? 'Session complete' : state.result === 'showdown' ? 'Showdown' : 'Hand complete'}</span><h2>{ended ?? handResult(state)}</h2>
           {state.phase === 'complete' && <ResponsiveDetails title={state.result === 'showdown' ? 'Showdown' : 'Hand Results'} label="Hand Details" alwaysCollapsible footer={<button className="next-button" onClick={() => ended ? newSession() : newHand()}>{ended ? 'New Session' : 'Next Hand'} <ArrowRight size={16} /></button>}>
           <HandReveal state={state} />
@@ -148,7 +150,6 @@ export function FullHandTrainer() {
           {ended && <button className="details-button" onClick={() => setSettingsOpen(true)}>Session Rules</button>}<button className="next-button" onClick={() => ended ? newSession() : newHand()}>{ended ? 'New Session' : 'Next Hand'} <ArrowRight size={16} /></button></section>
           : isHeroTurn ? <HandActions key={`${state.id}-${state.log.length}`} state={state} onAction={submit} />
             : <section className="action-panel opponent-turn" role="status"><div><span className="eyebrow">{paused ? 'Hand paused' : state.phase === 'deal' ? 'Betting round complete' : 'Opponent action'}</span><h2>{state.phase === 'deal' ? `Dealing ${STREETS[STREETS.indexOf(state.street) + 1]}…` : `${state.actor === null ? '' : state.players[state.actor].position} to act`}</h2></div><button className="secondary-button" onClick={() => setPaused(value => !value)}>{paused ? <Play size={16} /> : <Pause size={16} />}{paused ? 'Resume' : 'Pause'}</button></section>)}
-      </div>
       <aside className="hand-history-panel">
         <span className="eyebrow">{reviewing ? `${frame.street} snapshot` : 'Live hand'}</span><h2>Hand history</h2>
         {startStreet !== 'Preflop' && <p className="hand-note">Earlier streets were simulated.</p>}
@@ -156,6 +157,7 @@ export function FullHandTrainer() {
         <ol className="action-history">{scenario.actionHistory.map((text, index) => <li className={index === scenario.actionHistory.length - 1 ? 'current' : ''} key={index}><span>{index + 1}</span>{text}</li>)}</ol>
         {feedbackHistory.length > 0 && <details className="decision-history"><summary>Your decision feedback ({feedbackHistory.length})</summary>{feedbackHistory.filter(item => !reviewing || item.logIndex < (historical?.logLength ?? 0)).map((item, index) => <div key={`${item.logIndex}-${index}`}><strong>{item.street} · {item.chosen}</strong><p>{item.headline}</p></div>)}</details>}
       </aside>
+      </div>
     </div>
   </main>
 }
