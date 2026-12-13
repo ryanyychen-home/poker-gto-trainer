@@ -19,7 +19,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/ryanyychen-home/poker-gto-trainer:c9bf417541803ba83659460068f4f45fde9a70a0
+          image: ghcr.io/ryanyychen-home/poker-gto-trainer:8850efc9838472d36edd0127151c119c19afef9c
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
