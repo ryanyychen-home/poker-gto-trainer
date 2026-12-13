@@ -33,6 +33,7 @@ export default function App() {
       {mode !== 'home' && <nav className="mode-switch" aria-label="Training mode"><button aria-label="Simulated Play" title="Simulated Play" aria-pressed={mode === 'hand'} onClick={() => navigate('hand')}>Play</button><button aria-label="Solved Spots" title="Solved Spots" aria-pressed={studying} onClick={() => navigate('study')}>Solved Spots</button></nav>}
       {mode === 'home' && <span className="home-tagline">Learn. Practice. Play.</span>}
     </header>
+    {mode !== 'home' && mode !== 'study' && <div className="session-navigation"><button className="home-back" onClick={() => navigate('home')}><ArrowLeft size={15} /> Back to Mode Selection</button></div>}
     {mode === 'home' || mode === 'study' ? <main id="trainer" className="practice-home">
       {mode === 'study' && <button className="home-back" onClick={() => navigate('home')}><ArrowLeft size={15} /> Choose a Mode</button>}
       <div className="home-intro"><span className="eyebrow">RangeLab · Poker Practice</span><h1>{mode === 'home' ? 'How do you want to practice?' : 'Choose your street.'}</h1><p>{mode === 'home' ? 'Learn a strategy, test a decision, or settle in for a hand.' : 'Make your decision, then compare it with the reference strategy.'}</p></div>
