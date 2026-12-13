@@ -37,7 +37,14 @@ export interface ReferenceDecision {
 
 export type Street = 'Preflop' | 'Flop' | 'Turn' | 'River'
 
+export interface HandSummary {
+  heroStreet: number
+  heroTotal: number
+  aggressor: { position: Position; action: 'bet' | 'raise'; amount: number } | null
+}
+
 export interface StreetSnapshot {
+  handSummary?: HandSummary
   street: Street
   pot: number
   board: CardValue[]
@@ -46,6 +53,7 @@ export interface StreetSnapshot {
 }
 
 export interface TrainingScenario {
+  handSummary?: HandSummary
   id: string
   source: 'demo' | 'pokerbench' | 'solver' | 'simulation'
   street: Street

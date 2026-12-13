@@ -36,7 +36,7 @@ function reconstructStudy(scenario: TrainingScenario): { snapshots: Partial<Reco
     function capture(value: HandState) {
       if (STREETS.indexOf(value.street) >= STREETS.indexOf(scenario.street)) return
       const view = handScenario(value)
-      snapshots[value.street] = { street: value.street, pot: view.pot, board: view.board, seats: view.seats, actionHistory: view.actionHistory }
+      snapshots[value.street] = { street: value.street, pot: view.pot, board: view.board, seats: view.seats, actionHistory: view.actionHistory, handSummary: view.handSummary }
     }
     capture(state)
     state = dealNextStreet(state)

@@ -103,7 +103,7 @@ export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?
         <div className="table-column min-w-0">
           <StreetNavigator currentStreet={scenario.street} selectedStreet={replay.frame?.street ?? selectedStreet} onSelect={street => { replay.stop(); setSelectedStreet(street) }} availableStreets={[scenario.street, ...Object.keys(snapshots) as Street[]]} />
           <ReplayControls replay={replay} onStart={() => setSelectedStreet(scenario.street)} />
-          {reviewing && !replay.active && <section className="history-review-panel"><div><span className="eyebrow">Reviewing {selectedStreet}</span><h2>{summary?.headline}</h2><p>{summary?.detail}</p></div><button onClick={() => setSelectedStreet(scenario.street)}>Return to {scenario.street} decision <ArrowRight size={15} /></button></section>}
+          {reviewing && !replay.active && <section className="history-review-panel"><div><span className="eyebrow">Reviewing {selectedStreet}</span><h2>{summary?.headline}</h2><p>{summary?.detail}</p>{summary?.contribution && <p className="review-contribution">{summary.contribution}</p>}<p className="review-aggressor">{summary?.aggressor}</p></div><button onClick={() => setSelectedStreet(scenario.street)}>Return to {scenario.street} decision <ArrowRight size={15} /></button></section>}
           <PokerTable scenario={shownScenario!} />
           <div className="decision-slot" hidden={reviewing}><ActionPanel key={`${spotNumber}-${scenario.id}`} scenario={scenario} result={result} onDecision={record} onNext={() => void next()} /></div>
           {!reviewing && <button className="skip-spot" onClick={() => void next()}>Skip spot <ArrowRight size={14} /></button>}

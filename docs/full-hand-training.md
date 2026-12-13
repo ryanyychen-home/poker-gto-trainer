@@ -120,6 +120,14 @@ Phone sessions use the available viewport for the table and decision controls.
 Action percentages stay visible; charts, outs, bet sizing, explanations and
 showdown results open in bounded dialogs. Longer optional details scroll
 inside the dialog rather than extending the play screen.
+The feedback control is an accessible sliding On/Off switch. Phone player
+panels emphasize positions, stacks and bet badges, with all action choices on
+one row. Earlier-street summaries show the hero's contribution on that street
+and in the whole hand, plus the latest aggressor and wager at that snapshot.
+Those figures use stored state, including blinds and uncalled-bet refunds,
+rather than estimating contributions from text history.
+Showdown panels repeat all five board cards and identify every pot winner
+with a crown, a highlighted hand and a winner banner, including split pots.
 
 The existing 9,678 decisions and 72 solves cover heads-up postflop games only.
 Their authored preflop starting ranges are not solved six-player preflop

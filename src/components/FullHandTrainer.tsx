@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Pause, Play, RotateCcw, Undo2 } from 'lucide-react'
+import { ArrowRight, Crown, Pause, Play, RotateCcw, Undo2 } from 'lucide-react'
 import type { Street } from '../types'
 import { act, BB, bbText, dealNextStreet, legalActions, POSITIONS, potTotal, rewindHand, STREETS, streetFrame, type HandAction, type HandState } from '../hand/engine'
 import { chooseOpponentAction, createPracticeHand, seededRandom } from '../hand/opponents'
@@ -70,6 +70,7 @@ export function FullHandTrainer() {
   const summary = reviewSummary(scenario)
   const available = [...new Set(state.frames.map(item => item.street))]
   const isHeroTurn = state.phase === 'betting' && state.actor === state.hero
+  const winners = new Set(state.awards.flatMap(award => award.winners))
 
   useEffect(() => {
     if (pending || paused || reviewing || folded || state.phase === 'complete' || isHeroTurn) return
@@ -113,27 +114,28 @@ export function FullHandTrainer() {
       <label>Your position<select value={hero} onChange={event => { const position = Number(event.target.value); setHero(position); newHand(startStreet, position) }}>{POSITIONS.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
       <button className="secondary-button" onClick={() => newHand()}><RotateCcw size={15} /> New hand</button>
     </section>
-    <div className="play-options"><label className="feedback-toggle"><input type="checkbox" role="switch" checked={feedbackEnabled} onChange={event => {
-      const enabled = event.target.checked
+    <div className="play-options"><button type="button" className="feedback-toggle" role="switch" aria-label="Decision Feedback" aria-checked={feedbackEnabled} onClick={() => {
+      const enabled = !feedbackEnabled
       setFeedbackEnabled(enabled)
       try { localStorage.setItem('rangelab.decisionFeedback', enabled ? 'on' : 'off') } catch { /* Storage is optional. */ }
       if (!enabled && pending) continueHand()
-    }} /><span>Decision Feedback</span><strong>{feedbackEnabled ? 'On' : 'Off'}</strong></label><button className="undo-action" disabled={!undoSteps.length} onClick={undoAction}><Undo2 size={14} /> Undo Action</button></div>
+    }}><span className="switch-track" aria-hidden="true"><span /></span><span>Decision Feedback</span><strong aria-hidden="true">{feedbackEnabled ? 'On' : 'Off'}</strong></button><button className="undo-action" disabled={!undoSteps.length} onClick={undoAction}><Undo2 size={14} /> Undo Action</button></div>
     <div className="practice-stats"><span>Hand {state.id}</span><span>{state.players.filter(player => !player.folded).length} players remain</span><span>0.5 / 1 BB · 100 BB start</span><span>Zero rake</span></div>
     {error && <p role="alert" className="dataset-banner error">{error}</p>}
     <div className="session-workspace grid grid-cols-[minmax(0,1fr)_310px] gap-[clamp(20px,3vw,42px)] pt-[20px] max-[1040px]:grid-cols-1">
       <div className="table-column min-w-0">
         <StreetNavigator currentStreet={state.street} selectedStreet={selected === 'live' ? state.street : selected} availableStreets={available} onSelect={street => setSelected(street === state.street ? 'live' : street)} />
-        {reviewing && <section className="history-review-panel"><div><span className="eyebrow">Hand paused · reviewing {frame.street}</span><h2>{summary.headline}</h2><p>{summary.detail}</p></div><div className="review-actions">
+        {reviewing && <section className="history-review-panel"><div><span className="eyebrow">Hand paused · reviewing {frame.street}</span><h2>{summary.headline}</h2><p>{summary.detail}</p><p className="review-contribution">{summary.contribution}</p><p className="review-aggressor">{summary.aggressor}</p></div><div className="review-actions">
           <button onClick={() => setSelected('live')}>Return to live {state.street} <ArrowRight size={15} /></button>
           {historical?.actor === state.hero && historical.phase === 'betting' && <button onClick={() => { setState(rewindHand(state, historical)); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory(history => history.filter(item => item.logIndex < historical.logLength)); setUndoSteps([]) }}>Try another line · same deal</button>}
         </div></section>}
         <PokerTable scenario={scenario} />
         {!reviewing && (pending ? <HandDecisionFeedback feedback={pending.feedback} onContinue={continueHand} nextLabel={pending.after.players[pending.after.hero].folded ? 'Next Hand' : pending.after.phase === 'complete' ? pending.after.result === 'showdown' ? 'Showdown' : 'Hand Result' : 'Next Decision'} /> : folded || state.phase === 'complete' ? <section className="action-panel hand-result"><span className="eyebrow">{folded && state.phase !== 'complete' ? 'You folded' : state.result === 'showdown' ? 'Showdown' : 'Hand complete'}</span><h2>{handResult(state)}</h2>
           {state.phase === 'complete' && <ResponsiveDetails title={state.result === 'showdown' ? 'Showdown' : 'Hand Results'} label={state.result === 'showdown' ? 'Showdown Hands' : 'Pot Results'} defaultOpen={state.result === 'showdown'} footer={<button className="next-button" onClick={() => newHand()}>Next Hand <ArrowRight size={16} /></button>}>
+          {state.result === 'showdown' && <><div className="showdown-winner-banner"><Crown size={22} /><strong>{winners.size === 1 ? 'Winner' : 'Pot winners'}: {[...winners].map(index => index === state.hero ? `You (${state.players[index].position})` : state.players[index].position).join(' · ')}</strong></div><section className="showdown-board" aria-label="Showdown board"><h3>Board</h3><div>{state.board.map(card => <PlayingCard compact card={card} key={`${card.rank}-${card.suit}`} />)}</div></section></>}
           {state.phase === 'complete' && state.awards.map((award, index) => <p key={index}>{index === 0 ? 'Main pot' : `Side pot ${index}`}: {bbText(award.amount)} BB → {award.winners.map(winner => state.players[winner].position).join(' / ')}</p>)}
-          {state.phase === 'complete' && state.result === 'showdown' && <section className="showdown-results" aria-label="Showdown hands"><h3>Showdown hands</h3>{state.players.map((player, index) => !player.folded && <div className="showdown-row" key={player.position}>
-            <div className="showdown-cards">{player.cards.map(card => <PlayingCard compact card={card} key={`${card.rank}-${card.suit}`} />)}</div>
+          {state.phase === 'complete' && state.result === 'showdown' && <section className="showdown-results" aria-label="Showdown hands"><h3>Hands</h3>{state.players.map((player, index) => !player.folded && <div className={`showdown-row ${winners.has(index) ? 'winning-hand' : ''}`} key={player.position}>
+            <div className="showdown-cards">{player.cards.map(card => <PlayingCard compact card={card} key={`${card.rank}-${card.suit}`} />)}{winners.has(index) && <Crown className="winner-crown" size={22} aria-label="Winning hand" />}</div>
             <div><strong>{index === state.hero ? `You · ${player.position}` : player.position}</strong><p>{handName(player.cards, state.board)}</p>{state.awards.some(award => award.winners.includes(index)) && <span className="showdown-winner">{state.awards.some(award => award.winners.includes(index) && award.winners.length > 1) ? 'Wins / splits pot' : 'Pot winner'}</span>}</div>
           </div>)}</section>}
           </ResponsiveDetails>}
@@ -143,8 +145,8 @@ export function FullHandTrainer() {
       </div>
       <aside className="hand-history-panel">
         <span className="eyebrow">{reviewing ? `${frame.street} snapshot` : 'Live hand'}</span><h2>Hand history</h2>
-        {startStreet !== 'Preflop' && <p className="hand-note">Earlier streets were simulated to reach this starting point. Click a street above to inspect it.</p>}
-        <p className="hand-note">Opponent choices depend on their cards, position and the price to continue. Multiway pots remain multiway until players fold.</p>
+        {startStreet !== 'Preflop' && <p className="hand-note">Earlier streets were simulated.</p>}
+        <p className="hand-note">Opponents adapt to cards, position and bet size.</p>
         <ol className="action-history">{scenario.actionHistory.map((text, index) => <li className={index === scenario.actionHistory.length - 1 ? 'current' : ''} key={index}><span>{index + 1}</span>{text}</li>)}</ol>
         {feedbackHistory.length > 0 && <details className="decision-history"><summary>Your decision feedback ({feedbackHistory.length})</summary>{feedbackHistory.filter(item => !reviewing || item.logIndex < (historical?.logLength ?? 0)).map((item, index) => <div key={`${item.logIndex}-${index}`}><strong>{item.street} · {item.chosen}</strong><p>{item.headline}</p></div>)}</details>}
       </aside>
