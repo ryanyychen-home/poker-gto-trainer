@@ -533,11 +533,16 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
 .feedback-reference strong { font-size: 24px; }
 .solver-frequency { grid-template-columns: 1fr 62px; }
 .solver-frequency strong { font-size: 20px; font-weight: 700; }
+.solver-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.solver-action-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
 .solver-feedback-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; }
 .solver-feedback-footer .solver-disclosure { margin: 0; padding: 0; }
 .feedback-toggle { display: flex; align-items: center; gap: 8px; font-size: 11px; min-height: 30px; width: fit-content; cursor: pointer; flex-shrink: 0; }
 .feedback-toggle input { accent-color: var(--lime); width: 30px; height: 18px; cursor: pointer; }
 .feedback-toggle strong { color: var(--lime); font-size: 10px; }
+.play-options { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
+.undo-action { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 5px 8px; border: 1px solid #405535; border-radius: 7px; font-size: 10px; cursor: pointer; background: #1b2819; }
+.undo-action:disabled { opacity: .35; cursor: default; }
 .chart-reading-notes { font-size: 11px; line-height: 1.6; margin-top: 12px; color: #acc399; }
 .chart-reading-notes summary { cursor: pointer; padding: 7px 0; }
 .detail-sheet { width: min(calc(100vw - 16px), 540px); max-width: none; max-height: calc(100dvh - 20px); margin: auto; padding: 0; color: #f0f4e9; background: #111b14; border: 1px solid #4c6240; border-radius: 16px; overflow: hidden; }
@@ -640,9 +645,7 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-session .action-heading h2, .practice-session .preflop-decision h2 { font-size: 14px; margin: 4px 0 6px; line-height: 1.25; }
   .practice-session .turn-indicator { font-size: 8px; letter-spacing: .6px; }
   .practice-session .decision-timer { display: none; }
-  .practice-session .action-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-  .practice-session .action-buttons:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .practice-session .action-buttons:has(> :last-child:nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .practice-session .action-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 5px; }
   .practice-session .action-button { min-width: 0; min-height: 44px; padding: 5px; gap: 3px; font-size: 11px; border-radius: 7px; flex-wrap: wrap; }
   .practice-session .action-button svg { display: none; }
   .practice-session .action-button small { font-size: 9px; }
@@ -680,12 +683,12 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-session .solver-verdict-row { margin: 0; gap: 7px; }
   .practice-session .solver-verdict-row h2 { font-size: 13px; line-height: 1.2; }
   .practice-session .solver-grade { font-size: 7px; padding: 4px 5px; }
-  .practice-session .solver-actions { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .practice-session .solver-actions { order: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 4px; }
   .practice-session .solver-action-row { min-height: 0; display: flex; flex-direction: column; align-items: stretch; padding: 5px 6px; gap: 4px; }
   .practice-session .solver-action-copy { gap: 2px; }
   .practice-session .solver-action-copy strong { font-size: 10px; }
   .practice-session .solver-action-copy > span { min-height: 0; font-size: 7px; }
-  .practice-session .solver-frequency { grid-template-columns: 1fr 55px; gap: 4px; }
+  .practice-session .solver-frequency { grid-template-columns: 1fr; gap: 4px; }
   .practice-session .solver-frequency strong { font-size: 17px; }
   .practice-session .solver-action-copy > span { display: none; }
   .practice-session .solver-feedback-footer { order: 2; margin: 0; }

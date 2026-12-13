@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Pause, Play, RotateCcw } from 'lucide-react'
+import { ArrowRight, Pause, Play, RotateCcw, Undo2 } from 'lucide-react'
 import type { Street } from '../types'
 import { act, BB, bbText, dealNextStreet, legalActions, POSITIONS, potTotal, rewindHand, STREETS, streetFrame, type HandAction, type HandState } from '../hand/engine'
 import { chooseOpponentAction, createPracticeHand, seededRandom } from '../hand/opponents'
@@ -58,6 +58,7 @@ export function FullHandTrainer() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState<PendingDecision | null>(null)
   const [feedbackHistory, setFeedbackHistory] = useState<DecisionFeedback[]>([])
+  const [undoSteps, setUndoSteps] = useState<{ state: HandState; feedback: DecisionFeedback[] }[]>([])
   const [feedbackEnabled, setFeedbackEnabled] = useState(() => {
     try { return localStorage.getItem('rangelab.decisionFeedback') !== 'off' } catch { return true }
   })
@@ -78,25 +79,32 @@ export function FullHandTrainer() {
     return () => window.clearTimeout(timer)
   }, [state, pending, paused, reviewing, folded, isHeroTurn])
 
-  function newHand(street = startStreet, position = hero) {
-    try { setState(createPracticeHand({ street, hero: position, id: state.id + 1 })); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory([]); setError(null) }
+  function newHand(street = startStreet, position = hero, preserveUndo = false) {
+    try { setState(createPracticeHand({ street, hero: position, id: state.id + 1 })); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory([]); setError(null); if (!preserveUndo) setUndoSteps([]) }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not create a hand') }
   }
   function submit(action: HandAction) {
     try {
       if (pending || !isHeroTurn) return
       const decision = stageDecision(state, action)
+      setUndoSteps(steps => [...steps, { state, feedback: feedbackHistory }])
       setFeedbackHistory(history => [...history, decision.feedback]); setError(null)
       if (feedbackEnabled) setPending(decision)
-      else if (decision.after.players[state.hero].folded) newHand()
+      else if (decision.after.players[state.hero].folded) newHand(startStreet, hero, true)
       else { setState(decision.after); setPaused(false) }
     }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Action is unavailable') }
   }
   function continueHand() {
     if (!pending) return
-    if (pending.after.players[pending.after.hero].folded) { newHand(); return }
+    if (pending.after.players[pending.after.hero].folded) { newHand(startStreet, hero, true); return }
     setState(pending.after); setPending(null); setSelected('live'); setPaused(false)
+  }
+  function undoAction() {
+    const previous = undoSteps.at(-1)
+    if (!previous) return
+    setState(previous.state); setFeedbackHistory(previous.feedback); setUndoSteps(steps => steps.slice(0, -1))
+    setPending(null); setSelected('live'); setPaused(false); setError(null)
   }
   return <main id="trainer" className="practice-session full-hand-session mx-auto w-full max-w-[1500px] px-[clamp(18px,3vw,48px)] pb-12">
     <section className="library-toolbar" aria-label="Hand setup">
@@ -105,12 +113,12 @@ export function FullHandTrainer() {
       <label>Your position<select value={hero} onChange={event => { const position = Number(event.target.value); setHero(position); newHand(startStreet, position) }}>{POSITIONS.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
       <button className="secondary-button" onClick={() => newHand()}><RotateCcw size={15} /> New hand</button>
     </section>
-    <label className="feedback-toggle"><input type="checkbox" role="switch" checked={feedbackEnabled} onChange={event => {
+    <div className="play-options"><label className="feedback-toggle"><input type="checkbox" role="switch" checked={feedbackEnabled} onChange={event => {
       const enabled = event.target.checked
       setFeedbackEnabled(enabled)
       try { localStorage.setItem('rangelab.decisionFeedback', enabled ? 'on' : 'off') } catch { /* Storage is optional. */ }
       if (!enabled && pending) continueHand()
-    }} /><span>Decision Feedback</span><strong>{feedbackEnabled ? 'On' : 'Off'}</strong></label>
+    }} /><span>Decision Feedback</span><strong>{feedbackEnabled ? 'On' : 'Off'}</strong></label><button className="undo-action" disabled={!undoSteps.length} onClick={undoAction}><Undo2 size={14} /> Undo Action</button></div>
     <div className="practice-stats"><span>Hand {state.id}</span><span>{state.players.filter(player => !player.folded).length} players remain</span><span>0.5 / 1 BB · 100 BB start</span><span>Zero rake</span></div>
     {error && <p role="alert" className="dataset-banner error">{error}</p>}
     <div className="session-workspace grid grid-cols-[minmax(0,1fr)_310px] gap-[clamp(20px,3vw,42px)] pt-[20px] max-[1040px]:grid-cols-1">
@@ -118,7 +126,7 @@ export function FullHandTrainer() {
         <StreetNavigator currentStreet={state.street} selectedStreet={selected === 'live' ? state.street : selected} availableStreets={available} onSelect={street => setSelected(street === state.street ? 'live' : street)} />
         {reviewing && <section className="history-review-panel"><div><span className="eyebrow">Hand paused · reviewing {frame.street}</span><h2>{summary.headline}</h2><p>{summary.detail}</p></div><div className="review-actions">
           <button onClick={() => setSelected('live')}>Return to live {state.street} <ArrowRight size={15} /></button>
-          {historical?.actor === state.hero && historical.phase === 'betting' && <button onClick={() => { setState(rewindHand(state, historical)); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory(history => history.filter(item => item.logIndex < historical.logLength)) }}>Try another line · same deal</button>}
+          {historical?.actor === state.hero && historical.phase === 'betting' && <button onClick={() => { setState(rewindHand(state, historical)); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory(history => history.filter(item => item.logIndex < historical.logLength)); setUndoSteps([]) }}>Try another line · same deal</button>}
         </div></section>}
         <PokerTable scenario={scenario} />
         {!reviewing && (pending ? <HandDecisionFeedback feedback={pending.feedback} onContinue={continueHand} nextLabel={pending.after.players[pending.after.hero].folded ? 'Next Hand' : pending.after.phase === 'complete' ? pending.after.result === 'showdown' ? 'Showdown' : 'Hand Result' : 'Next Decision'} /> : folded || state.phase === 'complete' ? <section className="action-panel hand-result"><span className="eyebrow">{folded && state.phase !== 'complete' ? 'You folded' : state.result === 'showdown' ? 'Showdown' : 'Hand complete'}</span><h2>{handResult(state)}</h2>

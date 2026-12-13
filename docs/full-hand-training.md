@@ -111,6 +111,10 @@ Decision Feedback defaults on and can be switched off for uninterrupted play;
 the browser remembers this preference. With feedback on, Next Decision resumes
 the hand automatically, and Next Hand after a fold deals immediately. With
 feedback off, actions commit immediately and folding deals another hand.
+Undo Action restores the previous hero decision, including its exact deal,
+pot, stacks and prior feedback, even after intervening opponent actions or an
+automatically dealt hand following a fold. Explicit new-hand/setup changes
+clear the undo history. Solved drills offer Undo to retry their current spot.
 
 Phone sessions use the available viewport for the table and decision controls.
 Action percentages stay visible; charts, outs, bet sizing, explanations and

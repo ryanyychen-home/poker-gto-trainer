@@ -64,7 +64,7 @@ export function SolverFeedback({ result, evaluation, onRetry, onNext }: SolverFe
         </ResponsiveDetails>
       </div>
       <div className="decision-actions">
-        <button className="secondary-button" onClick={onRetry}><RotateCcw size={17} /> Retry</button>
+        <button className="secondary-button" onClick={onRetry}><RotateCcw size={17} /> Undo</button>
         <button className="next-button" onClick={onNext}>Next spot <ArrowRight size={17} /></button>
       </div>
       </div>
