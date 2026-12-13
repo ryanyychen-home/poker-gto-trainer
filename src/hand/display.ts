@@ -1,5 +1,6 @@
 import type { TrainingScenario } from '../types.ts'
 import { BB, bbText, legalActions, potTotal, type HandFrame, type HandState } from './engine.ts'
+import { preflopReference } from './preflopReference.ts'
 
 export function handScenario(state: HandState, frame: HandFrame | HandState = state): TrainingScenario {
   const legal = legalActions(frame)
@@ -7,8 +8,11 @@ export function handScenario(state: HandState, frame: HandFrame | HandState = st
   const heroActing = frame.phase === 'betting' && frame.actor === state.hero
   const reveal = state.phase === 'complete' && state.result === 'showdown' && frame === state
   const lastWager = frame.lastWager
+  const log = state.log.slice(0, 'logLength' in frame ? frame.logLength : state.log.length)
+  const chart = preflopReference({ ...state, ...frame, log })
   return {
     id: `hand-${state.id}-${state.log.length}`, source: 'simulation', street: frame.street, handNumber: state.id,
+    preflopChartId: chart?.chart.id,
     blinds: [0.5, 1], pot: potTotal(frame) / BB, board: frame.board,
     seats: frame.players.map((player, i) => ({ position: player.position, name: i === state.hero ? 'You' : player.position, stack: player.stack / BB,
       status: player.status || undefined, isHero: i === state.hero, isActive: i === frame.actor, isDealer: player.position === 'BTN',

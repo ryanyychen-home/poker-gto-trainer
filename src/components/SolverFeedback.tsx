@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, Cpu, RotateCcw } from 'lucide-react'
 import type { DecisionEvaluation, SolverResult } from '../solver/types'
+import { ResponsiveDetails } from './ResponsiveDetails'
 
 interface SolverFeedbackProps {
   result: SolverResult
@@ -18,24 +19,15 @@ export function SolverFeedback({ result, evaluation, onRetry, onNext }: SolverFe
           <span className="eyebrow solver-engine"><Cpu size={12} /> {result.engine}</span>
           <div className="solver-verdict-row">
             <span className={`solver-grade ${gradeClass(evaluation.grade)}`}>{evaluation.grade}</span>
-            <h2>{evaluation.evLoss <= 0.0005 ? (result.fidelity === 'solved' ? 'Highest solved action EV' : 'No estimated EV loss') : `−${evaluation.evLoss.toFixed(3)} BB EV`}</h2>
+            <h2>{evaluation.evLoss <= 0.0005 ? '0.000 BB EV loss' : `−${evaluation.evLoss.toFixed(3)} BB EV`}</h2>
           </div>
-          <p>{evaluation.explanation}</p>
-        </div>
-        <div className="decision-actions">
-          <button className="secondary-button" onClick={onRetry}>
-            <RotateCcw size={17} /> Retry
-          </button>
-          <button className="next-button" onClick={onNext}>
-            Next spot <ArrowRight size={17} />
-          </button>
         </div>
       </div>
 
       <div className="solver-strategy-header">
         <div>
           <span className="eyebrow">{result.fidelity === 'solved' ? 'Solved strategy' : 'Estimated GTO mix'}</span>
-          <h3>Recommended strategy</h3>
+          <h3>Action Mix</h3>
         </div>
         <span className="solver-fidelity">{result.fidelity === 'solved' ? 'Precomputed DCFR' : 'PokerBench anchored'}</span>
       </div>
@@ -62,10 +54,19 @@ export function SolverFeedback({ result, evaluation, onRetry, onNext }: SolverFe
         })}
       </div>
 
+      <div className="solver-feedback-footer">
       <div className="solver-disclosure">
+        <ResponsiveDetails title="Solver Details" label="Why?" alwaysCollapsible>
+        <p>{evaluation.explanation}</p>
         <strong>{result.fidelity === 'solved' ? 'Solved for the supplied ranges and bet sizes.' : 'Estimate, not an exact CFR solve.'}</strong>{' '}
         {result.assumptions.join(' ')}
         {result.convergence && <p>Tree exploitability: {result.convergence.exploitabilityBb.toPrecision(3)} BB (target ≤ {result.convergence.targetExploitabilityBb.toPrecision(3)} BB). This is a tree-level accuracy measure.</p>}
+        </ResponsiveDetails>
+      </div>
+      <div className="decision-actions">
+        <button className="secondary-button" onClick={onRetry}><RotateCcw size={17} /> Retry</button>
+        <button className="next-button" onClick={onNext}>Next spot <ArrowRight size={17} /></button>
+      </div>
       </div>
     </section>
   )

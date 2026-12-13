@@ -26,7 +26,9 @@ export function PreflopChart({ cards, position, initialId }: { cards: CardValue[
       return <button key={hand} className={`${hand === heroHand ? 'your-cards' : ''} ${hand === selected ? 'selected' : ''}`} aria-pressed={hand === selected} aria-label={`${hand}${hand === heroHand ? ', your hand' : ''}: ${aggressive} ${percent(raise)}, Call ${percent(call)}, Fold ${percent(fold)}`} onClick={() => setPicked(hand)} style={{ background: `linear-gradient(to right, #b45530 0% ${raise * 100}%, #317149 ${raise * 100}% ${(raise + call) * 100}%, #304151 ${(raise + call) * 100}% 100%)` }}>{hand}</button>
     })}</div>
     <div className="chart-hand-detail"><strong>{selected}{selected === heroHand ? ' · Your hand' : ''}</strong><span>{aggressive} {percent(frequencies[0])}</span><span>Call {percent(frequencies[1])}</span><span>Fold {percent(frequencies[2])}</span></div>
+    <details className="chart-reading-notes"><summary>Reading This Chart · Source and Limits</summary>
     <p className="chart-note">Tap a hand for its frequencies. Your cards have a bright outline. This chart covers the selected opening or single-open spot; limps, callers, reraises and different bet sizes require other solutions.</p>
-    <p className="chart-note"><a href={data.url} target="_blank" rel="noreferrer">Source: ART/GTO ↗</a> · Published solver reference. Its rake differs from this zero-rake simulation. Full-hand opponents and feedback remain simulated.</p>
+    <p className="chart-note"><a href={data.url} target="_blank" rel="noreferrer">Source: ART/GTO ↗</a> · Published solver reference. Its rake differs from this zero-rake simulation. Full-hand preflop feedback uses these charts for opening and single-open branches. Other branches and postflop feedback use simulation guidance.</p>
+    </details>
   </div>
 }

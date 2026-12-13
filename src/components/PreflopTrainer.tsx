@@ -6,6 +6,7 @@ import { handScenario } from '../hand/display'
 import { PokerTable } from './PokerTable'
 import { useHandReplay } from '../hand/useHandReplay'
 import { ReplayControls } from './ReplayControls'
+import { ResponsiveDetails } from './ResponsiveDetails'
 
 export function PreflopTrainer() {
   const [filter, setFilter] = useState('All')
@@ -28,7 +29,7 @@ export function PreflopTrainer() {
     setSpot({ chart, state: preflopPracticeSpot(chart, spot.state.id + 1) }); setChoice(null)
   }
   function decide(index: number) { if (choice === null) { setChoice(index); setAttempts(value => value + 1) } }
-  return <main id="trainer" className="preflop-practice">
+  return <main id="trainer" className="practice-session preflop-practice">
     <section className="library-toolbar"><div><span className="eyebrow">Solved Spots · Preflop</span><h1>Preflop Practice</h1><p>Choose an action, then learn the published chart frequencies.</p></div>
       <label>Spot<select value={filter} onChange={event => { setFilter(event.target.value); next(event.target.value) }}><option value="All">All 20 charts</option>{charts.charts.map(chart => <option value={chart.id} key={chart.id}>{chart.hero} · {chart.opener ? `vs ${chart.opener} open` : 'Open first in'}</option>)}</select></label>
     </section>
@@ -38,12 +39,11 @@ export function PreflopTrainer() {
     <PokerTable scenario={replay.frame ?? scenario} />
     <section className="action-panel preflop-decision" aria-label="Preflop decision" hidden={replay.active}>
       {choice === null ? <><span className="turn-indicator">Your turn · {spot.chart.hero}</span><h2>{spot.chart.opener ? 'Fold, call, or 3-bet?' : 'Open or fold?'}</h2><div className="action-buttons"><button className="action-button action-fold" onClick={() => decide(2)}>Fold</button>{spot.chart.opener && <button className="action-button action-call" onClick={() => decide(1)}>Call</button>}<button className="action-button action-raise" onClick={() => decide(0)}>{labels[0]}</button></div></> : <>
-        <span className="eyebrow">Chart Feedback · {hand}</span><h2>{frequencies[choice] > 0.001 ? `${labels[choice]} is in the reference strategy` : `${labels[choice]} is outside the reference strategy`}</h2>
-        <p>You chose {labels[choice]}. The source uses it {(frequencies[choice] * 100).toFixed(1)}% of the time with {hand} in this spot.</p>
+        <span className="eyebrow">Chart Mix · {hand}</span><p className="feedback-choice">Your choice: <strong>{labels[choice]}</strong></p>
         <div className="feedback-reference">{labels.map((label, index) => <div key={label}><span>{label}</span><strong>{(frequencies[index] * 100).toFixed(1)}%</strong><div className="reference-track"><span style={{ width: `${frequencies[index] * 100}%` }} /></div></div>)}</div>
-        <p>A mixed strategy includes every action with a positive frequency. These are chart frequencies, not action EVs or a solution for other bet sizes.</p><button className="next-button" onClick={() => next()}>Next Spot <ArrowRight size={16} /></button>
+        <div className="preflop-feedback-actions"><ResponsiveDetails title="Preflop Feedback" label="Why?" alwaysCollapsible><p>{labels[choice]} appears {(frequencies[choice] * 100).toFixed(1)}% of the time with {hand}. A mixed strategy includes every action with a positive frequency. These are chart frequencies, not action EVs or a solution for other bet sizes.</p><p>{charts.assumptions}. <a href={charts.url} target="_blank" rel="noreferrer">ART/GTO reference charts ↗</a></p></ResponsiveDetails><button className="next-button" onClick={() => next()}>Next Spot <ArrowRight size={16} /></button></div>
       </>}
-      <p className="preflop-source">{charts.assumptions}. <a href={charts.url} target="_blank" rel="noreferrer">Source: ART/GTO ↗</a></p>
+      <p className="preflop-source"><span className="preflop-source-full">{charts.assumptions}. </span><span className="preflop-source-short">100 BB · 5% rake · </span><a href={charts.url} target="_blank" rel="noreferrer">Source: ART/GTO ↗</a></p>
     </section>
     {choice === null && !replay.active && <button className="skip-spot" onClick={() => next()}>Skip Spot <ArrowRight size={14} /></button>}
   </main>

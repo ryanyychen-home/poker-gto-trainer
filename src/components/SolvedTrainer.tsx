@@ -81,8 +81,8 @@ export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?
     setDecisions(value => value + 1); setEvLoss(value => value + evaluation.evLoss)
   }
 
-  return <div className="min-h-screen">
-    <main id="trainer" className="mx-auto w-full max-w-[1500px] px-[clamp(18px,3vw,48px)] pb-12">
+  return <div className="solved-trainer">
+    <main id="trainer" className="practice-session mx-auto w-full max-w-[1500px] px-[clamp(18px,3vw,48px)] pb-12">
       <section className="library-toolbar" aria-label="Practice filters">
         <div><span className="eyebrow">Solved practice</span><h1>Heads-up postflop</h1><p>Practice the strategy for the supplied ranges and bet sizes.</p></div>
         <label>Street<select value={filter.street} disabled={!client || loading} onChange={event => event.target.value === 'Preflop' && onPreflop ? onPreflop() : changeFilter({ ...filter, street: event.target.value as LibraryFilter['street'] })}>
@@ -99,13 +99,13 @@ export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?
         <Database size={16} /><span>{error ?? 'Loading solved spot…'}</span>
         {error && <button className="secondary-button" onClick={() => void next()}><RefreshCw size={16} /> Retry</button>}
       </div>}
-      {scenario && !loading && !error && <div className="grid grid-cols-[minmax(0,1fr)_310px] gap-[clamp(20px,3vw,42px)] pt-[28px] max-[1040px]:grid-cols-1">
-        <div className="min-w-0">
+      {scenario && !loading && !error && <div className="session-workspace grid grid-cols-[minmax(0,1fr)_310px] gap-[clamp(20px,3vw,42px)] pt-[28px] max-[1040px]:grid-cols-1">
+        <div className="table-column min-w-0">
           <StreetNavigator currentStreet={scenario.street} selectedStreet={replay.frame?.street ?? selectedStreet} onSelect={street => { replay.stop(); setSelectedStreet(street) }} availableStreets={[scenario.street, ...Object.keys(snapshots) as Street[]]} />
           <ReplayControls replay={replay} onStart={() => setSelectedStreet(scenario.street)} />
           {reviewing && !replay.active && <section className="history-review-panel"><div><span className="eyebrow">Reviewing {selectedStreet}</span><h2>{summary?.headline}</h2><p>{summary?.detail}</p></div><button onClick={() => setSelectedStreet(scenario.street)}>Return to {scenario.street} decision <ArrowRight size={15} /></button></section>}
           <PokerTable scenario={shownScenario!} />
-          <div hidden={reviewing}><ActionPanel key={`${spotNumber}-${scenario.id}`} scenario={scenario} result={result} onDecision={record} onNext={() => void next()} /></div>
+          <div className="decision-slot" hidden={reviewing}><ActionPanel key={`${spotNumber}-${scenario.id}`} scenario={scenario} result={result} onDecision={record} onNext={() => void next()} /></div>
           {!reviewing && <button className="skip-spot" onClick={() => void next()}>Skip spot <ArrowRight size={14} /></button>}
         </div>
         <HandContext scenario={shownScenario!} solution={entry!.solution} reviewing={reviewing} />

@@ -99,6 +99,24 @@ using the nearest solved size as though it had been solved exactly.
 
 ## Solver coverage
 
+Simulated play uses the published ART/GTO frequencies for covered 100 BB
+preflop opening and single-open decisions, selecting the chart from the actual
+action history and hero position. Different open sizes retain the chart mix
+with a visible size-mismatch label, rather than pretending to solve that size.
+Limps, callers, reraises, all-ins and nonstandard starting stacks fall back to
+explicitly labeled simulation guidance. Chart assumptions (including rake)
+and sizing limits are available under Why?. Opponent play remains simulated.
+
+Decision Feedback defaults on and can be switched off for uninterrupted play;
+the browser remembers this preference. With feedback on, Next Decision resumes
+the hand automatically, and Next Hand after a fold deals immediately. With
+feedback off, actions commit immediately and folding deals another hand.
+
+Phone sessions use the available viewport for the table and decision controls.
+Action percentages stay visible; charts, outs, bet sizing, explanations and
+showdown results open in bounded dialogs. Longer optional details scroll
+inside the dialog rather than extending the play screen.
+
 The existing 9,678 decisions and 72 solves cover heads-up postflop games only.
 Their authored preflop starting ranges are not solved six-player preflop
 strategies. Six-player preflop feedback and multiway postflop feedback therefore

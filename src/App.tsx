@@ -28,8 +28,9 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
   const studying = mode === 'study' || mode === 'spots' || mode === 'preflop'
-  return <div className="min-h-screen">
-    <header className="trainer-header"><a className="trainer-brand" href="/" aria-label="RangeLab home" onClick={event => { event.preventDefault(); navigate('home') }}><span><Diamond size={20} fill="currentColor" /></span>Range<span className="brand-lab">Lab</span></a>
+  return <div className={`app-root ${mode === 'home' || mode === 'study' ? 'selection-screen' : 'session-screen'}`}>
+    <header className="trainer-header"><a className="trainer-brand" href="/" aria-label="RangeLab home" onClick={event => { event.preventDefault(); navigate('home') }}><span><Diamond size={20} fill="currentColor" /></span><span className="brand-text">Range<span className="brand-lab">Lab</span></span></a>
+      {mode !== 'home' && mode !== 'study' && <><span className="mobile-session-label">{mode === 'hand' ? 'Simulated Play' : mode === 'preflop' ? 'Preflop Practice' : 'Solved Spots'}</span><button className="mobile-home-button" onClick={() => navigate('home')}><ArrowLeft size={14} /> Mode Selection</button></>}
       {mode !== 'home' && <nav className="mode-switch" aria-label="Training mode"><button aria-label="Simulated Play" title="Simulated Play" aria-pressed={mode === 'hand'} onClick={() => navigate('hand')}>Play</button><button aria-label="Solved Spots" title="Solved Spots" aria-pressed={studying} onClick={() => navigate('study')}>Solved Spots</button></nav>}
       {mode === 'home' && <span className="home-tagline">Learn. Practice. Play.</span>}
     </header>
