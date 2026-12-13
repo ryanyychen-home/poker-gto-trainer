@@ -52,6 +52,28 @@ temporary volume. HTML and the library manifest revalidate; hashed assets and
 solution batches use immutable caching. JSON compression reduces library traffic.
 The namespace is `poker-gto-trainer` and the ingress is `poker.uuchen.dev`.
 
+## Monitoring
+
+The official nginx Prometheus exporter exposes `/metrics` on the internal
+`poker-gto-trainer-metrics.poker-gto-trainer.svc.cluster.local:9091` Service.
+It reads nginx status over loopback (`127.0.0.1:8082/stub_status`). Neither raw
+status nor metrics is exposed through the public web Service/Ingress.
+
+Prometheus scrapes it every 60 seconds. The [RangeLab dashboard](https://grafana.uuchen.dev/d/poker-app)
+combines exporter health/connections, Traefik origin request counts, HTTP errors,
+latency/bandwidth, and cAdvisor/Kubernetes CPU, memory and restart metrics. The
+dashboard is provisioned in the server repository's `manifests/grafana/poker-app.json`.
+
+HTTP traffic means requests reaching the origin, including site assets and
+solution batches. Cloudflare/browser cache hits do not reach the origin. Browser
+hands, decisions, players and learning scores are not sent to this endpoint.
+nginx's raw request counter includes probes/status scrapes; the dashboard uses
+Traefik for user-facing traffic so those internal requests are excluded.
+
+The exporter is pinned to 1.5.4 by digest, runs without root on a read-only
+filesystem, and requests 5m CPU / 16 MiB memory with 50m / 64 MiB limits. CI checks
+that real metrics advance and that the two internal paths stay private.
+
 ## Data architecture
 
 ### Offline solution library

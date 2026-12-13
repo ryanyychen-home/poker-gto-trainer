@@ -52,6 +52,44 @@ spec:
           volumeMounts:
             - name: runtime
               mountPath: /tmp
+        - name: metrics
+          image: nginx/nginx-prometheus-exporter:1.5.4@sha256:a29a3292b9b539cdc21fae4d7d143fa337341e5891fd619c328086850b85cfbc
+          args:
+            - --nginx.scrape-uri=http://127.0.0.1:8082/stub_status
+            - --web.listen-address=:9091
+          env:
+            - name: GOMEMLIMIT
+              value: 48MiB
+            - name: GOMAXPROCS
+              value: "1"
+          ports:
+            - name: metrics
+              containerPort: 9091
+          readinessProbe:
+            tcpSocket:
+              port: metrics
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: metrics
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
       volumes:
         - name: runtime
           emptyDir:

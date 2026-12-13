@@ -10,3 +10,16 @@ spec:
     - name: http
       port: 80
       targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: poker-gto-trainer-metrics
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: poker-gto-trainer
+  ports:
+    - name: metrics
+      port: 9091
+      targetPort: metrics
