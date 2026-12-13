@@ -16,6 +16,7 @@ export interface PlayerSeat {
   isHero?: boolean
   isActive?: boolean
   isDealer?: boolean
+  isWinner?: boolean
   cards?: CardValue[]
 }
 
@@ -70,6 +71,7 @@ export interface TrainingScenario {
   effectiveStack: number
   preflopChartId?: string
   preflopChartUnavailable?: boolean
+  revealed?: boolean
   referenceDecision?: ReferenceDecision
   streetSnapshots?: Partial<Record<Street, StreetSnapshot>>
   currentWager?: { position: Position; action: 'bet' | 'raise'; amount: number; isAllIn: boolean; toCall: number }

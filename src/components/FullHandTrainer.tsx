@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, Undo2 } from 'lucide-react'
 import type { Street } from '../types'
 import { act, BB, bbText, dealNextStreet, legalActions, POSITIONS, potTotal, rewindHand, STREETS, streetFrame, type HandAction, type HandState } from '../hand/engine'
-import { chooseOpponentAction, createPracticeHand, seededRandom } from '../hand/opponents'
+import { chooseOpponentAction, seededRandom } from '../hand/opponents'
 import { handResult, handScenario } from '../hand/display'
 import { PokerTable } from './PokerTable'
 import { StreetNavigator } from './StreetNavigator'
@@ -11,6 +11,7 @@ import { stageDecision, type DecisionFeedback, type PendingDecision } from '../h
 import { HandDecisionFeedback } from './HandDecisionFeedback'
 import { DetailSheet, ResponsiveDetails } from './ResponsiveDetails'
 import { HandReveal } from './HandReveal'
+import { finishAfterFold, nextSessionHand, sessionEnd, startSession, type SessionRule } from '../hand/session'
 
 function nodeRandom(state: HandState) {
   let seed = state.id * 104729
@@ -51,7 +52,9 @@ function HandActions({ state, onAction }: { state: HandState; onAction: (action:
 export function FullHandTrainer() {
   const [startStreet, setStartStreet] = useState<Street>('Preflop')
   const [hero, setHero] = useState(-1)
-  const [state, setState] = useState(() => createPracticeHand({ street: 'Preflop', hero: Math.floor(Math.random() * POSITIONS.length) }))
+  const [state, setState] = useState(() => startSession('Preflop'))
+  const [sessionRule, setSessionRule] = useState<SessionRule>('first-bust')
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [selected, setSelected] = useState<Street | 'live'>('live')
   const [paused, setPaused] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -66,40 +69,46 @@ export function FullHandTrainer() {
   const folded = state.players[state.hero].folded
   const reviewing = selected !== 'live'
   const historical = reviewing ? streetFrame(state, selected) : undefined
-  const frame = historical ?? state
-  const scenario = handScenario(state, frame)
+  const visibleState = pending?.after.players[state.hero].folded ? pending.after : state
+  const frame = historical ?? visibleState
+  const scenario = handScenario(reviewing ? state : visibleState, frame)
+  const ended = sessionEnd(visibleState, sessionRule)
   const summary = reviewSummary(scenario)
   const available = [...new Set(state.frames.map(item => item.street))]
   const isHeroTurn = state.phase === 'betting' && state.actor === state.hero
 
   useEffect(() => {
-    if (pending || paused || reviewing || lastHandOpen || folded || state.phase === 'complete' || isHeroTurn) return
+    if (pending || paused || reviewing || lastHandOpen || settingsOpen || folded || state.phase === 'complete' || isHeroTurn) return
     const timer = window.setTimeout(() => {
       setState(current => current !== state ? current : current.phase === 'deal' ? dealNextStreet(current) : act(current, chooseOpponentAction(current, nodeRandom(current))))
     }, state.phase === 'deal' ? 850 : 600)
     return () => window.clearTimeout(timer)
-  }, [state, pending, paused, reviewing, lastHandOpen, folded, isHeroTurn])
+  }, [state, pending, paused, reviewing, lastHandOpen, settingsOpen, folded, isHeroTurn])
 
-  function newHand(street = startStreet, position = hero, preserveUndo = false) {
-    try { const next = createPracticeHand({ street, hero: position < 0 ? (state.hero + 1) % POSITIONS.length : position, id: state.id + 1 }); if (state.phase === 'complete') setLastHand(state); setLastHandOpen(false); setState(next); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory([]); setError(null); if (!preserveUndo) setUndoSteps([]) }
+  function newHand(completed = state, preserveUndo = true) {
+    try { const next = nextSessionHand(completed, { street: startStreet, rule: sessionRule }); setLastHand(completed); setLastHandOpen(false); setState(next); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory([]); setError(null); if (!preserveUndo) setUndoSteps([]) }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not create a hand') }
+  }
+  function newSession() {
+    try { setState(startSession(startStreet, hero)); setPending(null); setSelected('live'); setPaused(false); setFeedbackHistory([]); setUndoSteps([]); setLastHand(null); setLastHandOpen(false); setSettingsOpen(false); setError(null) }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not start a session') }
   }
   function submit(action: HandAction) {
     try {
       if (pending || !isHeroTurn) return
-      const decision = stageDecision(state, action)
+      const staged = stageDecision(state, action)
+      const decision = staged.after.players[state.hero].folded ? { ...staged, after: finishAfterFold(staged.after, nodeRandom(staged.after)) } : staged
       if (decision.after.players[state.hero].folded || decision.after.phase === 'complete') setLastHand(decision.after)
       setUndoSteps(steps => [...steps, { state, feedback: feedbackHistory }])
       setFeedbackHistory(history => [...history, decision.feedback]); setError(null)
       if (feedbackEnabled) setPending(decision)
-      else if (decision.after.players[state.hero].folded) newHand(startStreet, hero, true)
       else { setState(decision.after); setPaused(false) }
     }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Action is unavailable') }
   }
   function continueHand() {
     if (!pending) return
-    if (pending.after.players[pending.after.hero].folded) { newHand(startStreet, hero, true); return }
+    if (pending.after.players[pending.after.hero].folded && !sessionEnd(pending.after, sessionRule)) { newHand(pending.after, true); return }
     setState(pending.after); setPending(null); setSelected('live'); setPaused(false)
   }
   function undoAction() {
@@ -109,13 +118,12 @@ export function FullHandTrainer() {
     if (lastHand?.id === previous.state.id) { setLastHand(null); setLastHandOpen(false) }
     setPending(null); setSelected('live'); setPaused(false); setError(null)
   }
-  return <main id="trainer" className="practice-session full-hand-session mx-auto w-full max-w-[1500px] px-[clamp(18px,3vw,48px)] pb-12">
-    <section className="library-toolbar" aria-label="Hand setup">
-      <div><span className="eyebrow">Play a full hand</span><h1>Six-handed Hold’em</h1><p>Published preflop charts where covered · simulated opponents and postflop guidance.</p></div>
-      <label>Starting street<select value={startStreet} onChange={event => { const street = event.target.value as Street; setStartStreet(street); newHand(street) }}>{STREETS.map(street => <option key={street} value={street}>{street}</option>)}</select></label>
-      <label>Your position<select value={hero} onChange={event => { const position = Number(event.target.value); setHero(position); newHand(startStreet, position) }}><option value={-1}>Rotate</option>{POSITIONS.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
-      <button className="secondary-button" onClick={() => newHand()}><RotateCcw size={15} /> New hand</button>
+  return <main id="trainer" className={`practice-session full-hand-session ${!reviewing && visibleState.phase === 'complete' ? 'hand-ended' : ''} mx-auto w-full max-w-[1500px] px-[clamp(18px,3vw,48px)] pb-12`}>
+    <section className="library-toolbar session-toolbar" aria-label="Hand setup">
+      <div><span className="eyebrow">Simulated Play</span><h1>Hold’em Session</h1><p>Published preflop charts where covered · simulated opponents.</p></div>
+      <span className="session-hand-number">Hand {state.id} · {state.players.filter(player => player.initialStack > 0).length} players</span><button className="secondary-button" onClick={() => setSettingsOpen(true)}>Session</button>
     </section>
+    <DetailSheet title="Session" open={settingsOpen} onClose={() => setSettingsOpen(false)} footer={<button className="next-button" onClick={newSession}><RotateCcw size={15} /> New Session · 100 BB</button>}><div className="session-settings"><label>Stop playing<select value={sessionRule} onChange={event => setSessionRule(event.target.value as SessionRule)}><option value="first-bust">When any player busts</option><option value="last-opponent">When you bust or win the table</option></select></label><label>Starting street<select value={startStreet} onChange={event => setStartStreet(event.target.value as Street)}>{STREETS.map(street => <option key={street} value={street}>{street}</option>)}</select></label><label>Initial position<select value={hero} onChange={event => setHero(Number(event.target.value))}><option value={-1}>Random</option>{POSITIONS.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label><p>Stacks carry over. BTN → SB → BB clockwise. New Session resets all stacks.</p></div></DetailSheet>
     <div className="play-options"><button type="button" className="feedback-toggle" role="switch" aria-label="Decision Feedback" aria-checked={feedbackEnabled} onClick={() => {
       const enabled = !feedbackEnabled
       setFeedbackEnabled(enabled)
@@ -123,7 +131,7 @@ export function FullHandTrainer() {
       if (!enabled && pending) continueHand()
     }}><span className="switch-track" aria-hidden="true"><span /></span><span>Feedback</span><strong aria-hidden="true">{feedbackEnabled ? 'On' : 'Off'}</strong></button><div className="play-option-actions"><button className="undo-action" disabled={!undoSteps.length} onClick={undoAction}><Undo2 size={14} /> Undo Action</button>{lastHand && <button className="undo-action" onClick={() => setLastHandOpen(true)}>Last Hand</button>}</div></div>
     {lastHand && <DetailSheet title="Last Hand" open={lastHandOpen} onClose={() => setLastHandOpen(false)}><HandReveal state={lastHand} /></DetailSheet>}
-    <div className="practice-stats"><span>Hand {state.id}</span><span>{state.players.filter(player => !player.folded).length} players remain</span><span>0.5 / 1 BB · 100 BB start</span><span>Zero rake</span></div>
+    <div className="practice-stats"><span>Hand {state.id}</span><span>{state.players.filter(player => !player.folded).length} players remain</span><span>0.5 / 1 BB · 100 BB buy-in</span><span>Zero rake</span></div>
     {error && <p role="alert" className="dataset-banner error">{error}</p>}
     <div className="session-workspace grid grid-cols-[minmax(0,1fr)_310px] gap-[clamp(20px,3vw,42px)] pt-[20px] max-[1040px]:grid-cols-1">
       <div className="table-column min-w-0">
@@ -133,11 +141,11 @@ export function FullHandTrainer() {
           {historical?.actor === state.hero && historical.phase === 'betting' && <button onClick={() => { setState(rewindHand(state, historical)); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory(history => history.filter(item => item.logIndex < historical.logLength)); setUndoSteps([]) }}>Try another line · same deal</button>}
         </div></section>}
         <PokerTable scenario={scenario} />
-        {!reviewing && (pending ? <HandDecisionFeedback feedback={pending.feedback} onContinue={continueHand} nextLabel={pending.after.players[pending.after.hero].folded ? 'Next Hand' : pending.after.phase === 'complete' ? pending.after.result === 'showdown' ? 'Showdown' : 'Hand Result' : 'Next Decision'} /> : folded || state.phase === 'complete' ? <section className="action-panel hand-result"><span className="eyebrow">{folded && state.phase !== 'complete' ? 'You folded' : state.result === 'showdown' ? 'Showdown' : 'Hand complete'}</span><h2>{handResult(state)}</h2>
-          {state.phase === 'complete' && <ResponsiveDetails title={state.result === 'showdown' ? 'Showdown' : 'Hand Results'} label="Show Cards" defaultOpen footer={<button className="next-button" onClick={() => newHand()}>Next Hand <ArrowRight size={16} /></button>}>
+        {!reviewing && (pending ? <HandDecisionFeedback feedback={pending.feedback} onContinue={continueHand} nextLabel={pending.after.players[pending.after.hero].folded ? ended ? 'Session Result' : 'Next Hand' : pending.after.phase === 'complete' ? pending.after.result === 'showdown' ? 'Showdown' : 'Hand Result' : 'Next Decision'} /> : folded || state.phase === 'complete' ? <section className="action-panel hand-result"><span className="eyebrow">{ended ? 'Session complete' : state.result === 'showdown' ? 'Showdown' : 'Hand complete'}</span><h2>{ended ?? handResult(state)}</h2>
+          {state.phase === 'complete' && <ResponsiveDetails title={state.result === 'showdown' ? 'Showdown' : 'Hand Results'} label="Hand Details" alwaysCollapsible footer={<button className="next-button" onClick={() => ended ? newSession() : newHand()}>{ended ? 'New Session' : 'Next Hand'} <ArrowRight size={16} /></button>}>
           <HandReveal state={state} />
           </ResponsiveDetails>}
-          <button className="next-button" onClick={() => newHand()}>Next hand <ArrowRight size={16} /></button></section>
+          {ended && <button className="details-button" onClick={() => setSettingsOpen(true)}>Session Rules</button>}<button className="next-button" onClick={() => ended ? newSession() : newHand()}>{ended ? 'New Session' : 'Next Hand'} <ArrowRight size={16} /></button></section>
           : isHeroTurn ? <HandActions key={`${state.id}-${state.log.length}`} state={state} onAction={submit} />
             : <section className="action-panel opponent-turn" role="status"><div><span className="eyebrow">{paused ? 'Hand paused' : state.phase === 'deal' ? 'Betting round complete' : 'Opponent action'}</span><h2>{state.phase === 'deal' ? `Dealing ${STREETS[STREETS.indexOf(state.street) + 1]}…` : `${state.actor === null ? '' : state.players[state.actor].position} to act`}</h2></div><button className="secondary-button" onClick={() => setPaused(value => !value)}>{paused ? <Play size={16} /> : <Pause size={16} />}{paused ? 'Resume' : 'Pause'}</button></section>)}
       </div>

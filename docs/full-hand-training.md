@@ -21,8 +21,12 @@ hand/action path; they are not precomputed equilibrium strategy nodes.
 Full hands can start on any street, with the hero in any position. Later starts
 simulate earlier betting until the hero remains active at the requested street.
 Those are conditional practice setups, not samples of a solved game. Stakes are
-0.5/1 BB, starting stacks 100 BB, zero rake. Play continues through the river or
-stops for review when the hero folds.
+0.5/1 BB, session buy-ins 100 BB, zero rake. Stacks and player identities carry
+over. After a hero fold, remaining bots finish instantly and pots settle before
+the next deal. The button moves clockwise to the next funded player; positions
+follow UTG → BB → SB → BTN → CO → HJ. Heads-up, BTN is also SB and acts first
+preflop; BB acts first postflop. Session rules stop at the first bust or continue
+until hero is out or owns every chip. Only New Session resets bankrolls.
 
 Every action and street transition records a table snapshot. Clicking a prior
 street pauses play and shows that street's last hero decision (or its last saved
@@ -48,9 +52,10 @@ gameplay, not live-room procedures such as verbal declarations or chip handling.
 
 ## Experience
 
-Each hero action pauses for simulation-policy feedback before opponents respond
-or the next cards are revealed. Continue hand commits the action; no GTO EV is
-invented for these simulated decisions. Past feedback is available in desktop history.
+Feedback is optional. Covered preflop decisions use published chart mixes;
+uncovered decisions use disclosed simulation guidance without invented GTO EVs.
+After a fold, the resolved hand and cards are visible immediately, while enabled
+decision feedback remains available before dealing again.
 
 The current hero holding is named on every street in both modes, using only the
 visible board when reviewing history. A toggle opens next-card improving outs on
@@ -58,10 +63,10 @@ the flop/turn, with the unseen-card denominator and individual cards. These are
 made-category improvements (or higher straight/flush high cards), not equity or
 guaranteed winning outs. Kicker-only improvements are excluded.
 
-Showdown reveals every non-folded player's cards on the table and in the main
-results panel, alongside ranked descriptions and pot winners. This panel remains
-available on phones. Mobile hides history, compacts controls and uses SB/BB blind
-badges; the top row reserves clearance above the table rail.
+Hand completion reveals every funded player's cards on the table: below the
+top row and above the bottom row. Winners have a crown and highlight. The results
+popup includes hero and players present just before the final decision (including
+the last folder), with ranked hands and pot awards. Mobile hides text history.
 
 - Allow a hand to start six-handed preflop, or at an existing flop, turn or river
   situation. Continue to showdown or the user's fold, rather than ending after
@@ -109,12 +114,13 @@ and sizing limits are available under Why?. Opponent play remains simulated.
 
 Decision Feedback defaults on and can be switched off for uninterrupted play;
 the browser remembers this preference. With feedback on, Next Decision resumes
-the hand automatically, and Next Hand after a fold deals immediately. With
-feedback off, actions commit immediately and folding deals another hand.
+the hand automatically. A fold instantly resolves the bots and reveals cards;
+Next Hand carries the settled bankrolls forward. With feedback off, actions
+commit immediately and hand-end results appear without a feedback pause.
 Undo Action restores the previous hero decision, including its exact deal,
 pot, stacks and prior feedback, even after intervening opponent actions or an
-automatically dealt hand following a fold. Explicit new-hand/setup changes
-clear the undo history. Solved drills offer Undo to retry their current spot.
+new deal following a fold. New Session clears undo history. Solved drills offer
+Undo to retry their current spot.
 
 Phone sessions use the available viewport for the table and decision controls.
 Action percentages stay visible; charts, outs, bet sizing, explanations and
@@ -128,14 +134,14 @@ Those figures use stored state, including blinds and uncalled-bet refunds,
 rather than estimating contributions from text history.
 Showdown panels repeat all five board cards and identify every pot winner
 with a crown, a highlighted hand and a winner banner, including split pots.
-Positions rotate through all six seats by default, beginning at a random seat;
-the position selector can pin a seat instead. The chart picker lists only
+Session settings choose the initial position; subsequent positions rotate
+clockwise with the button. The chart picker lists only
 charts for the hero's position and follows the current opening/single-open
 line. Uncovered branches explicitly label the panel as a study reference.
 At hand completion, every player's hole cards are revealed, including folded
-opponents. Winners appear first. Last Hand retains the revealed deal after
-moving on, including an immediately skipped hero fold; it shows only the board
-dealt before the fold, never future runout cards. Viewing it pauses new action.
+opponents. Last Hand retains the completed deal after moving on. Its popup shows
+only hero and final-decision opponents; its board is the bots' actual completed
+runout after a hero fold. Viewing it pauses new action.
 
 The existing 9,678 decisions and 72 solves cover heads-up postflop games only.
 Their authored preflop starting ranges are not solved six-player preflop

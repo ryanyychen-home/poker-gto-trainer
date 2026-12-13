@@ -6,6 +6,7 @@ export const BB = 100
 export const POSITIONS: Position[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB']
 export const STREETS: Street[] = ['Preflop', 'Flop', 'Turn', 'River']
 export interface HandPlayer {
+  id?: string
   position: Position; cards: CardValue[]; initialStack: number; stack: number
   committed: number; contributed: number; folded: boolean; actedAt: number | null; status: string
 }
@@ -39,13 +40,14 @@ const active = (state: Pick<HandState, 'players'>) => state.players.flatMap((p, 
 const canAct = (state: Pick<HandState, 'players'>) => active(state).filter(i => state.players[i].stack > 0)
 function pay(player: HandPlayer, amount: number) { player.stack -= amount; player.contributed += amount; player.committed += amount }
 
-export function createHand(options: { hero?: number; stacks?: number[]; deck?: CardValue[]; random?: () => number; id?: number } = {}): HandState {
+export function createHand(options: { hero?: number; stacks?: number[]; playerIds?: string[]; deck?: CardValue[]; random?: () => number; id?: number } = {}): HandState {
   const deck = structuredClone(options.deck ?? newDeck(options.random))
   if (deck.length !== 52 || new Set(deck.map(card => `${card.rank}:${card.suit}`)).size !== 52) throw new Error('A hand needs a complete unique deck')
   const stacks = options.stacks ?? Array(6).fill(100 * BB)
   const hero = options.hero ?? 3
-  if (!Number.isInteger(hero) || hero < 0 || hero > 5 || stacks.length !== 6 || stacks.some(stack => !Number.isSafeInteger(stack) || stack <= 0)) throw new Error('Invalid six-player setup')
-  const players = POSITIONS.map((position, i): HandPlayer => ({ position, cards: [], initialStack: stacks[i], stack: stacks[i], committed: 0, contributed: 0, folded: false, actedAt: null, status: '' }))
+  if (!Number.isInteger(hero) || hero < 0 || hero > 5 || stacks.length !== 6 || stacks.some(stack => !Number.isSafeInteger(stack) || stack < 0) || stacks.filter(stack => stack > 0).length < 2 || stacks[4] <= 0 || stacks[5] <= 0 || stacks[hero] <= 0) throw new Error('Invalid funded seats or blinds')
+  if (options.playerIds && (options.playerIds.length !== 6 || new Set(options.playerIds).size !== 6)) throw new Error('Player identities must be unique')
+  const players = POSITIONS.map((position, i): HandPlayer => ({ id: options.playerIds?.[i], position, cards: [], initialStack: stacks[i], stack: stacks[i], committed: 0, contributed: 0, folded: stacks[i] === 0, actedAt: null, status: stacks[i] === 0 ? 'Out' : '' }))
   for (let round = 0; round < 2; round++) for (const player of players) player.cards.push(deck.shift()!)
   pay(players[4], Math.min(50, players[4].stack)); pay(players[5], Math.min(BB, players[5].stack))
   players[4].status = `SB ${bbText(players[4].committed)} BB`; players[5].status = `BB ${bbText(players[5].committed)} BB`
@@ -92,7 +94,8 @@ export function settlePots(players: HandPlayer[], board: CardValue[]): PotAward[
     if (!eligible.length) throw new Error('Pot has no eligible player')
     const scores = eligible.map(i => eligible.length === 1 ? 0 : evaluateHand([...players[i].cards, ...board]).score)
     const best = Math.max(...scores)
-    const winners = clockwise(3, eligible.filter((_, index) => scores[index] === best))
+    const button = players.filter(player => player.initialStack > 0).length === 2 ? 4 : 3
+    const winners = clockwise(button, eligible.filter((_, index) => scores[index] === best))
     const last = awards.at(-1)
     if (last && last.eligible.join(',') === eligible.join(',')) last.amount += amount
     else awards.push({ amount, eligible, winners })
@@ -115,7 +118,7 @@ function settleActionRound(state: HandState) {
   if (active(state).length === 1) { finish(state, 'fold'); return }
   const able = canAct(state)
   state.pending = state.pending.filter(i => able.includes(i))
-  if (able.length <= 1 && able.every(i => state.players[i].committed >= state.currentBet)) state.pending = []
+  if (able.length <= 1 && able.every(i => state.players[i].committed >= Math.max(0, ...state.players.filter((player, index) => index !== i && !player.folded).map(player => player.committed)))) state.pending = []
   if (!state.pending.length) {
     refundUncalled(state)
     state.actor = null
@@ -172,9 +175,10 @@ export function dealNextStreet(state: HandState): HandState {
   next.street = STREETS[index]
   next.deck.shift() // burn
   for (let i = 0; i < (next.street === 'Flop' ? 3 : 1); i++) next.board.push(next.deck.shift()!)
-  for (const p of next.players) { p.committed = 0; p.actedAt = null; p.status = p.folded ? 'Folded' : p.stack === 0 ? 'All-in' : '' }
+  for (const p of next.players) { p.committed = 0; p.actedAt = null; p.status = p.initialStack === 0 ? 'Out' : p.folded ? 'Folded' : p.stack === 0 ? 'All-in' : '' }
   next.currentBet = 0; next.lastFullRaise = BB; next.lastWager = null
-  next.pending = clockwise(3, canAct(next)); next.actor = next.pending[0] ?? null; next.phase = 'betting'
+  const button = next.players.filter(player => player.initialStack > 0).length === 2 ? 4 : 3
+  next.pending = clockwise(button, canAct(next)); next.actor = next.pending[0] ?? null; next.phase = 'betting'
   next.log.push({ street: next.street, text: `${next.street} dealt: ${next.board.map(card => `${card.rank}${card.suit[0]}`).join(' ')}` })
   settleActionRound(next); saveFrame(next)
   return next

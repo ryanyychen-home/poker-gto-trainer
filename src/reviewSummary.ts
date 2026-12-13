@@ -15,7 +15,7 @@ export function reviewSummary(scenario: TrainingScenario): { headline: string; d
   if (chosen.length === 1 && /:\s*Check/i.test(chosen[0]) && heroToAct) headline += ' to you'
   if (!headline) headline = scenario.street === 'Preflop' ? 'Blinds posted' : 'No bets yet on this street'
   const toCall = scenario.currentWager?.toCall ?? scenario.availableActions.find(action => action.action === 'call')?.amount ?? 0
-  const players = scenario.seats.filter(seat => seat.status !== 'Folded').length
+  const players = scenario.seats.filter(seat => !['Folded', 'Out'].includes(seat.status ?? '')).length
   const summary = scenario.handSummary
   const contribution = summary ? `You put in ${formatBb(summary.heroStreet)} BB this street · ${formatBb(summary.heroTotal)} BB total` : null
   const wager = summary ? summary.aggressor : scenario.currentWager

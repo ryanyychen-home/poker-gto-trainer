@@ -547,6 +547,20 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
 .play-options { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
 .play-option-actions { display: flex; align-items: center; gap: 5px; }
 .revealed-fold { font-size: 10px; color: #9aa994; }
+.session-settings { display: grid; gap: 14px; }
+.session-settings label { display: grid; gap: 6px; font-size: 12px; }
+.session-settings select { min-height: 38px; padding: 8px; border: 1px solid #455b3a; background: #172317; border-radius: 7px; font-size: 12px; }
+.session-toolbar { display: flex; align-items: center; gap: 12px; }
+.session-toolbar > div { flex: 1; }
+.session-hand-number { font-size: 11px; color: #b9c9b3; }
+.player-seat.winner .seat-panel { border-color: var(--lime); box-shadow: 0 0 14px #c8f76350; }
+.table-winner-crown { position: absolute; top: -9px; right: -7px; color: var(--lime); fill: #608621; background: #12200d; border-radius: 5px; z-index: 2; }
+.reveal-cards .player-seat .seat-cards { position: absolute; height: 58px; z-index: 3; transform: translateX(-50%); left: 50%; width: max-content; }
+.reveal-cards .seat-cards > * { transform: none; }
+.reveal-cards .player-seat.folded { opacity: 1; }
+.reveal-cards .player-seat.folded .seat-panel { opacity: .7; }
+.reveal-cards .seat-0 .seat-cards, .reveal-cards .seat-1 .seat-cards, .reveal-cards .seat-2 .seat-cards { top: calc(100% + 25px); bottom: auto; }
+.reveal-cards .seat-3 .seat-cards, .reveal-cards .seat-4 .seat-cards, .reveal-cards .seat-5 .seat-cards { top: auto; bottom: calc(100% + 25px); }
 .undo-action { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 5px 8px; border: 1px solid #405535; border-radius: 7px; font-size: 10px; cursor: pointer; background: #1b2819; }
 .undo-action:disabled { opacity: .35; cursor: default; }
 .history-review-panel .review-contribution { color: #d4efaa; font-weight: 600; }
@@ -644,6 +658,17 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-session .seat-4 { top: auto; bottom: 0; left: 50%; }
   .practice-session .seat-5 { top: auto; bottom: 0; left: 0; }
   .practice-session .seat-cards { display: none; }
+  .practice-session.hand-ended .library-toolbar, .practice-session.hand-ended .street-navigator, .practice-session.hand-ended .practice-stats { display: none; }
+  .practice-session.hand-ended .table-stage { min-height: 270px; }
+  .practice-session .table-stage.reveal-cards + .hero-holding { display: none; }
+  .practice-session .reveal-cards .player-seat .seat-cards { display: flex; justify-content: center; gap: 3px; height: 36px; left: 50%; transform: translateX(-50%); width: max-content; margin: 0; }
+  .practice-session .reveal-cards .seat-cards .playing-card.compact { width: 26px; height: 36px; padding: 4px; }
+  .practice-session .reveal-cards .seat-cards .card-rank { font-size: 12px; }
+  .practice-session .reveal-cards .seat-cards .card-suit { font-size: 15px; }
+  .practice-session .reveal-cards .player-seat:is(.seat-0, .seat-1, .seat-2) .seat-cards { top: calc(100% + 4px); bottom: auto; }
+  .practice-session .reveal-cards .player-seat:is(.seat-3, .seat-4, .seat-5) .seat-cards { top: auto; bottom: calc(100% + 4px); }
+  .practice-session .reveal-cards .player-seat:is(.seat-0, .seat-1, .seat-2) .seat-status { top: calc(100% + 44px); bottom: auto; }
+  .practice-session .reveal-cards .player-seat:is(.seat-3, .seat-4, .seat-5) .seat-status { top: -64px; bottom: auto; }
   .practice-session .seat-panel { min-height: 38px; padding: 4px 6px; border-radius: 7px; border-color: #53634c; background: #1a241c; }
   .practice-session .seat-name { font-size: 12px; line-height: 14px; font-weight: 700; }
   .practice-session .seat-position { font-size: 12px; }

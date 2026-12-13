@@ -2,10 +2,11 @@ import { Crown } from 'lucide-react'
 import { bbText, type HandState } from '../hand/engine'
 import { handName } from '../hand/handName'
 import { PlayingCard } from './PlayingCard'
+import { resultParticipantIndices } from '../hand/display'
 
 export function HandReveal({ state }: { state: HandState }) {
   const winners = new Set(state.awards.flatMap(award => award.winners))
-  const order = state.players.map((_, index) => index).sort((a, b) => Number(winners.has(b)) - Number(winners.has(a)) || Number(b === state.hero) - Number(a === state.hero) || a - b)
+  const order = resultParticipantIndices(state).sort((a, b) => Number(winners.has(b)) - Number(winners.has(a)) || Number(b === state.hero) - Number(a === state.hero) || a - b)
   return <>
     {winners.size > 0 && <div className="showdown-winner-banner"><Crown size={22} /><strong>{winners.size === 1 ? 'Winner' : 'Pot winners'}: {[...winners].map(index => index === state.hero ? `You (${state.players[index].position})` : state.players[index].position).join(' · ')}</strong></div>}
     {state.board.length > 0 && <section className="showdown-board" aria-label="Showdown board"><h3>Board</h3><div>{state.board.map(card => <PlayingCard compact card={card} key={`${card.rank}-${card.suit}`} />)}</div></section>}

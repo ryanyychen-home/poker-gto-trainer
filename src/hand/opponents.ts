@@ -52,13 +52,13 @@ export function chooseOpponentAction(state: HandState, random: () => number = Ma
   return { action: legal.canCheck ? 'check' : 'call' }
 }
 
-export function createPracticeHand(options: { street: Street; hero?: number; random?: () => number; id?: number }): HandState {
+export function createPracticeHand(options: { street: Street; hero?: number; stacks?: number[]; playerIds?: string[]; random?: () => number; id?: number }): HandState {
   const random = options.random ?? Math.random
   for (let attempt = 0; attempt < 150; attempt++) {
-    let state = createHand({ hero: options.hero, random, id: options.id })
+    let state = createHand({ hero: options.hero, stacks: options.stacks, playerIds: options.playerIds, random, id: options.id })
     for (let step = 0; step < 400; step++) {
-      if (state.phase === 'complete' || state.players[state.hero].folded || state.players[state.hero].stack === 0) break
       if (state.street === options.street && state.phase === 'betting') return state
+      if (state.phase === 'complete' || state.players[state.hero].folded || state.players[state.hero].stack === 0) break
       if (STREETS.indexOf(state.street) > STREETS.indexOf(options.street)) break
       state = state.phase === 'deal' ? dealNextStreet(state) : act(state, chooseOpponentAction(state, random))
     }

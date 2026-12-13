@@ -1,4 +1,5 @@
 import { PlayingCard } from './PlayingCard'
+import { Crown } from 'lucide-react'
 import type { PlayerSeat as PlayerSeatData } from '../types'
 
 interface PlayerSeatProps {
@@ -14,8 +15,9 @@ export function PlayerSeat({ seat, seatIndex, isBettor }: PlayerSeatProps) {
     seat.isHero ? 'hero' : '',
     seat.isActive ? 'active' : '',
     isBettor ? 'bettor' : '',
-    seat.status === 'Folded' ? 'folded' : '',
-    seat.status && seat.status !== 'Folded' ? 'has-action' : '',
+    seat.status === 'Folded' || seat.status === 'Out' ? 'folded' : '',
+    seat.isWinner ? 'winner' : '',
+    seat.status && !['Folded', 'Out'].includes(seat.status) ? 'has-action' : '',
   ].filter(Boolean).join(' ')
 
   return (
@@ -23,7 +25,8 @@ export function PlayerSeat({ seat, seatIndex, isBettor }: PlayerSeatProps) {
       {seat.isDealer && <span className="dealer-button">D</span>}
       <div className="seat-cards">
         {seat.cards?.map((card) => <PlayingCard card={card} compact key={`${card.rank}-${card.suit}`} />)}
-        {!seat.cards && seat.status !== 'Folded' && (
+        {seat.isWinner && <Crown className="table-winner-crown" size={20} aria-label="Pot winner" />}
+        {!seat.cards && !['Folded', 'Out'].includes(seat.status ?? '') && (
           <>
             <PlayingCard hidden compact />
             <PlayingCard hidden compact />
@@ -38,7 +41,7 @@ export function PlayerSeat({ seat, seatIndex, isBettor }: PlayerSeatProps) {
         <div className="seat-stack">{seat.stack.toFixed(2)} <small>BB behind</small></div>
         {seat.status && (
           <span className="seat-status" aria-label={seat.status}>
-            {seat.status !== 'Folded' && <i aria-hidden="true" />}
+            {!['Folded', 'Out'].includes(seat.status) && <i aria-hidden="true" />}
             <span className="seat-status-full">{seat.status}</span>
             <span className="seat-status-short">{seat.status.replace(/^Raised to /, 'Raise ').replace(/^Called /, 'Call ').replace(/^Checked$/, 'Check')}</span>
           </span>

@@ -20,7 +20,7 @@ export function PokerTable({ scenario }: PokerTableProps) {
   }
 
   return (
-    <><section className="table-stage" aria-label="Six-handed poker table">
+    <><section className={`table-stage${scenario.revealed ? ' reveal-cards' : ''}`} aria-label="Poker table">
       <div className="table-rail">
         <div className="table-felt">
           <div className="felt-grain" />
