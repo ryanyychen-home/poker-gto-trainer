@@ -51,8 +51,8 @@ function HandActions({ state, onAction }: { state: HandState; onAction: (action:
 
 export function FullHandTrainer() {
   const [startStreet, setStartStreet] = useState<Street>('Preflop')
-  const [hero, setHero] = useState(3)
-  const [state, setState] = useState(() => createPracticeHand({ street: 'Preflop', hero: 3 }))
+  const [hero, setHero] = useState(-1)
+  const [state, setState] = useState(() => createPracticeHand({ street: 'Preflop', hero: Math.floor(Math.random() * POSITIONS.length) }))
   const [selected, setSelected] = useState<Street | 'live'>('live')
   const [paused, setPaused] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -81,7 +81,7 @@ export function FullHandTrainer() {
   }, [state, pending, paused, reviewing, folded, isHeroTurn])
 
   function newHand(street = startStreet, position = hero, preserveUndo = false) {
-    try { setState(createPracticeHand({ street, hero: position, id: state.id + 1 })); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory([]); setError(null); if (!preserveUndo) setUndoSteps([]) }
+    try { setState(createPracticeHand({ street, hero: position < 0 ? (state.hero + 1) % POSITIONS.length : position, id: state.id + 1 })); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory([]); setError(null); if (!preserveUndo) setUndoSteps([]) }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not create a hand') }
   }
   function submit(action: HandAction) {
@@ -111,7 +111,7 @@ export function FullHandTrainer() {
     <section className="library-toolbar" aria-label="Hand setup">
       <div><span className="eyebrow">Play a full hand</span><h1>Six-handed Hold’em</h1><p>Published preflop charts where covered · simulated opponents and postflop guidance.</p></div>
       <label>Starting street<select value={startStreet} onChange={event => { const street = event.target.value as Street; setStartStreet(street); newHand(street) }}>{STREETS.map(street => <option key={street} value={street}>{street}</option>)}</select></label>
-      <label>Your position<select value={hero} onChange={event => { const position = Number(event.target.value); setHero(position); newHand(startStreet, position) }}>{POSITIONS.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
+      <label>Your position<select value={hero} onChange={event => { const position = Number(event.target.value); setHero(position); newHand(startStreet, position) }}><option value={-1}>Rotate</option>{POSITIONS.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
       <button className="secondary-button" onClick={() => newHand()}><RotateCcw size={15} /> New hand</button>
     </section>
     <div className="play-options"><button type="button" className="feedback-toggle" role="switch" aria-label="Decision Feedback" aria-checked={feedbackEnabled} onClick={() => {

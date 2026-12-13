@@ -4,23 +4,26 @@ import data from '../data/preflop-charts.json'
 
 const ranks = 'AKQJT98765432'
 const handOrder = [...ranks].flatMap((a, row) => [...ranks].map((b, col) => row === col ? a + b : row < col ? a + b + 's' : b + a + 'o'))
-export function PreflopChart({ cards, position, initialId }: { cards: CardValue[]; position: Position; initialId?: string }) {
+export function PreflopChart({ cards, position, initialId, unmatched = false }: { cards: CardValue[]; position: Position; initialId?: string; unmatched?: boolean }) {
   const defaultId = position === 'BB' ? 'BB-vs-BTN' : `${position}-open`
   const [chartId, setChartId] = useState(initialId ?? defaultId)
   const [picked, setPicked] = useState<string | null>(null)
-  const chart = data.charts.find(chart => chart.id === chartId) ?? data.charts[0]
+  const charts = data.charts.filter(chart => chart.hero === position)
+  const chart = charts.find(chart => chart.id === chartId) ?? charts[0]
   const values = chart.hands as Record<string, number[]>
   const ordered = cards.map(card => card.rank === '10' ? 'T' : card.rank).sort((a, b) => ranks.indexOf(a) - ranks.indexOf(b))
   const heroHand = ordered[0] === ordered[1] ? ordered.join('') : ordered.join('') + (cards[0].suit === cards[1].suit ? 's' : 'o')
   const selected = picked ?? heroHand
   const frequencies = values[selected]
   const aggressive = chart.opener ? '3-Bet' : 'Raise'
+  const hasCalls = Object.values(values).some(frequencies => frequencies[1] > 0.0001)
   const percent = (value: number) => `${(value * 100).toFixed(1)}%`
   return <div className="preflop-chart">
     <h3>GTO Preflop Chart</h3>
-    <label>Study spot<select value={chart.id} onChange={event => { setChartId(event.target.value); setPicked(null) }}>{data.charts.map(item => <option key={item.id} value={item.id}>{item.hero} · {item.opener ? `Facing ${item.opener} open` : 'Open first in'}</option>)}</select></label>
+    <label>{position} chart<select value={chart.id} onChange={event => { setChartId(event.target.value); setPicked(null) }}>{charts.map(item => <option key={item.id} value={item.id}>{item.hero} · {item.opener ? `Facing ${item.opener} open` : 'Open first in'}</option>)}</select></label>
+    {(unmatched || initialId && chart.id !== initialId) && <p className="chart-match-note">{unmatched ? 'No matching chart for this line. Study reference only.' : 'Study reference · different from the current spot.'}</p>}
     <p className="chart-assumptions">{data.assumptions}</p>
-    <div className="chart-legend"><span><i className="raise" />{aggressive}</span><span><i className="call" />Call</span><span><i className="fold" />Fold</span></div>
+    <div className="chart-legend"><span><i className="raise" />{aggressive}</span><span><i className="call" />Call{!hasCalls && ' (0%)'}</span><span><i className="fold" />Fold</span></div>
     <div className="preflop-grid" aria-label="Preflop hand frequencies">{handOrder.map(hand => {
       const [raise, call, fold] = values[hand]
       return <button key={hand} className={`${hand === heroHand ? 'your-cards' : ''} ${hand === selected ? 'selected' : ''}`} aria-pressed={hand === selected} aria-label={`${hand}${hand === heroHand ? ', your hand' : ''}: ${aggressive} ${percent(raise)}, Call ${percent(call)}, Fold ${percent(fold)}`} onClick={() => setPicked(hand)} style={{ background: `linear-gradient(to right, #b45530 0% ${raise * 100}%, #317149 ${raise * 100}% ${(raise + call) * 100}%, #304151 ${(raise + call) * 100}% 100%)` }}>{hand}</button>

@@ -4,7 +4,7 @@ import { preflopClass } from './preflopPractice.ts'
 
 /** Published opening/single-open charts cannot represent limps, callers or reraises. */
 export function preflopReference(state: HandState) {
-  if (state.street !== 'Preflop' || state.phase !== 'betting' || state.actor !== state.hero) return null
+  if (state.street !== 'Preflop' || state.phase !== 'betting' || state.players[state.hero].folded) return null
   if (state.players.some(player => player.initialStack !== 100 * BB)) return null
   const actions = state.log.filter(event => event.street === 'Preflop' && event.action)
   if (actions.some(event => event.player === state.hero || !['fold', 'raise'].includes(event.action!))) return null

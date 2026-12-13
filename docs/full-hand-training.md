@@ -128,6 +128,10 @@ Those figures use stored state, including blinds and uncalled-bet refunds,
 rather than estimating contributions from text history.
 Showdown panels repeat all five board cards and identify every pot winner
 with a crown, a highlighted hand and a winner banner, including split pots.
+Positions rotate through all six seats by default, beginning at a random seat;
+the position selector can pin a seat instead. The chart picker lists only
+charts for the hero's position and follows the current opening/single-open
+line. Uncovered branches explicitly label the panel as a study reference.
 
 The existing 9,678 decisions and 72 solves cover heads-up postflop games only.
 Their authored preflop starting ranges are not solved six-player preflop

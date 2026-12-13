@@ -35,6 +35,16 @@ test('different opening sizes retain chart frequencies with an explicit mismatch
   assert.doesNotMatch(feedback.sizing!, /model/)
 })
 
+test('chart follows the hero seat and known opener while opponents are still acting', () => {
+  let state = createHand({ hero: 3 })
+  assert.equal(handScenario(state).preflopChartId, 'BTN-open')
+  state = act(state, { action: 'raise', amount: 200 })
+  assert.equal(handScenario(state).preflopChartId, 'BTN-vs-UTG')
+  state = act(state, { action: 'call' })
+  assert.equal(handScenario(state).preflopChartId, undefined)
+  assert.equal(handScenario(state).preflopChartUnavailable, true)
+})
+
 test('limps, callers, reraises, prior hero actions and all-ins do not claim chart coverage', () => {
   let limped = act(createHand({ hero: 1 }), { action: 'call' })
   assert.equal(preflopReference(limped), null)

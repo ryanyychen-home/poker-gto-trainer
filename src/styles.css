@@ -565,6 +565,7 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
 .sheet-body .showdown-row p { margin: 4px 0; }
 .chart-reading-notes { font-size: 11px; line-height: 1.6; margin-top: 12px; color: #acc399; }
 .chart-reading-notes summary { cursor: pointer; padding: 7px 0; }
+.chart-match-note { color: #dfc48c !important; font-size: 10px !important; line-height: 1.3 !important; margin: 6px 0 !important; }
 .detail-sheet { width: min(calc(100vw - 16px), 540px); max-width: none; max-height: calc(100dvh - 20px); margin: auto; padding: 0; color: #f0f4e9; background: #111b14; border: 1px solid #4c6240; border-radius: 16px; overflow: hidden; }
 .detail-sheet::backdrop { background: #030805c9; backdrop-filter: blur(4px); }
 .sheet-surface { display: flex; flex-direction: column; max-height: calc(100dvh - 22px); }

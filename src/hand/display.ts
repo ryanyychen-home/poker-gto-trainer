@@ -13,6 +13,7 @@ export function handScenario(state: HandState, frame: HandFrame | HandState = st
   return {
     id: `hand-${state.id}-${state.log.length}`, source: 'simulation', street: frame.street, handNumber: state.id,
     preflopChartId: chart?.chart.id,
+    preflopChartUnavailable: frame.street === 'Preflop' && !chart,
     handSummary: { heroStreet: hero.committed / BB, heroTotal: hero.contributed / BB,
       aggressor: lastWager ? { position: frame.players[lastWager.player].position, action: lastWager.action, amount: lastWager.amount / BB } : null },
     blinds: [0.5, 1], pot: potTotal(frame) / BB, board: frame.board,
