@@ -6,7 +6,7 @@ export function handScenario(state: HandState, frame: HandFrame | HandState = st
   const legal = legalActions(frame)
   const hero = frame.players[state.hero]
   const heroActing = frame.phase === 'betting' && frame.actor === state.hero
-  const reveal = state.phase === 'complete' && state.result === 'showdown' && frame === state
+  const reveal = state.phase === 'complete' && frame === state
   const lastWager = frame.lastWager
   const log = state.log.slice(0, 'logLength' in frame ? frame.logLength : state.log.length)
   const chart = preflopReference({ ...state, ...frame, log })
@@ -19,7 +19,7 @@ export function handScenario(state: HandState, frame: HandFrame | HandState = st
     blinds: [0.5, 1], pot: potTotal(frame) / BB, board: frame.board,
     seats: frame.players.map((player, i) => ({ position: player.position, name: i === state.hero ? 'You' : player.position, stack: player.stack / BB,
       status: player.status || undefined, isHero: i === state.hero, isActive: i === frame.actor, isDealer: player.position === 'BTN',
-      cards: i === state.hero || reveal && !player.folded ? player.cards : undefined })),
+      cards: i === state.hero || reveal ? player.cards : undefined })),
     actionHistory: state.log.slice(0, 'logLength' in frame ? frame.logLength : state.log.length).map(event => event.text),
     availableActions: !heroActing ? [] : [
       ...(legal.canFold ? [{ action: 'fold' as const, label: 'Fold' }] : []),

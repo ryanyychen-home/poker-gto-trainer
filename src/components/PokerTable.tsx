@@ -25,7 +25,7 @@ export function PokerTable({ scenario }: PokerTableProps) {
         <div className="table-felt">
           <div className="felt-grain" />
           <div className="table-center">
-            <div className="pot-label">CURRENT POT <strong>{formatBb(scenario.pot)} BB</strong></div>
+            <div className="pot-label">POT <strong>{formatBb(scenario.pot)} BB</strong></div>
             <div className="community-cards">
               {scenario.board.map((card) => <PlayingCard card={card} key={`${card.rank}-${card.suit}`} />)}
               {Array.from({ length: 5 - scenario.board.length }).map((_, index) => (

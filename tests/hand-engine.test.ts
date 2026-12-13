@@ -15,6 +15,19 @@ function checkMoney(state: HandState) {
 }
 function passive(state: HandState) { return act(state, { action: legalActions(state).canCheck ? 'check' : 'call' }) }
 
+test('hand-end reveal includes folded opponents but earlier snapshots keep their cards hidden', () => {
+  for (const showdown of [false, true]) {
+    let state = createHand({ hero: 3, random: seededRandom(73) })
+    const beginning = state.frames[0]
+    while (state.phase === 'betting') state = act(state, state.actor === 3 ? { action: 'raise', amount: 250 } : showdown && state.actor === 5 ? { action: 'call' } : { action: 'fold' })
+    while (state.phase !== 'complete') state = state.phase === 'deal' ? dealNextStreet(state) : passive(state)
+    assert.equal(state.result, showdown ? 'showdown' : 'fold')
+    assert.ok(state.players.some(player => player.folded))
+    assert.ok(handScenario(state).seats.every(seat => seat.cards?.length === 2))
+    assert.ok(handScenario(state, beginning).seats.every(seat => seat.isHero || !seat.cards))
+  }
+})
+
 test('preflop acts UTG first and preserves the big blind option after six limps', () => {
   let state = createHand({ random: seededRandom(1) })
   assert.equal(state.actor, 0)

@@ -132,6 +132,10 @@ Positions rotate through all six seats by default, beginning at a random seat;
 the position selector can pin a seat instead. The chart picker lists only
 charts for the hero's position and follows the current opening/single-open
 line. Uncovered branches explicitly label the panel as a study reference.
+At hand completion, every player's hole cards are revealed, including folded
+opponents. Winners appear first. Last Hand retains the revealed deal after
+moving on, including an immediately skipped hero fold; it shows only the board
+dealt before the fold, never future runout cards. Viewing it pauses new action.
 
 The existing 9,678 decisions and 72 solves cover heads-up postflop games only.
 Their authored preflop starting ranges are not solved six-player preflop
