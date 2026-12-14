@@ -5,11 +5,13 @@ import { drawingOuts } from '../hand/outs'
 import { PreflopChart } from './PreflopChart'
 import { DetailSheet } from './ResponsiveDetails'
 import { PlayingCard } from './PlayingCard'
+import { usePhoneLayout } from '../usePhoneLayout'
 
 export function HeroHolding({ cards, board, position, chartId, chartUnavailable }: { cards: CardValue[]; board: CardValue[]; position: Position; chartId?: string; chartUnavailable?: boolean }) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const preflop = board.length === 0
+  const phone = usePhoneLayout()
   const outs = open && !preflop ? drawingOuts(cards, board) : null
   const symbols = { clubs: '♣', diamonds: '♦', hearts: '♥', spades: '♠' }
   const content = <div className="outs-panel">
@@ -20,7 +22,7 @@ export function HeroHolding({ cards, board, position, chartId, chartUnavailable 
       </> : <h3>{board.length === 0 ? 'Outs available after the flop' : 'No cards left to draw'}</h3>}
     </div>
   return <section className="hero-holding" aria-label="Your current hand">
-    <div className="holding-topline"><div className="mobile-hole-cards">{cards.map(card => <PlayingCard key={`${card.rank}-${card.suit}`} card={card} compact />)}</div><div className="holding-name"><span>Your hand · {position}</span><strong>{handName(cards, board)}</strong></div><button aria-expanded={open} aria-controls={panelId} aria-haspopup="dialog" onClick={() => setOpen(value => !value)}>{preflop ? open ? 'Hide Chart' : 'Preflop Chart' : open ? 'Hide Outs' : 'Show Outs'}</button></div>
-    <DetailSheet id={panelId} title={preflop ? 'Preflop Chart' : 'Your Outs'} open={open} onClose={() => setOpen(false)}>{content}</DetailSheet>
+    <div className="holding-topline"><div className="mobile-hole-cards">{cards.map(card => <PlayingCard key={`${card.rank}-${card.suit}`} card={card} compact />)}</div><div className="holding-name"><span>Your hand · {position}</span><strong>{handName(cards, board)}</strong></div><button aria-expanded={open} aria-controls={panelId} aria-haspopup={phone ? 'dialog' : undefined} onClick={() => setOpen(value => !value)}>{preflop ? open ? 'Hide Chart' : 'Preflop Chart' : open ? 'Hide Outs' : 'Show Outs'}</button></div>
+    {phone ? <DetailSheet id={panelId} title={preflop ? 'Preflop Chart' : 'Your Outs'} open={open} onClose={() => setOpen(false)}>{content}</DetailSheet> : open && <div id={panelId} className="desktop-hand-details">{content}</div>}
   </section>
 }

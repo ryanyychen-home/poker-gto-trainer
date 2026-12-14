@@ -12,11 +12,13 @@ import { studyReplay, studySnapshots } from '../hand/studyHistory'
 import { reviewSummary } from '../reviewSummary'
 import { useHandReplay } from '../hand/useHandReplay'
 import { ReplayControls } from './ReplayControls'
+import { PracticeStreetSwitch } from './PracticeStreetSwitch'
 
 type Client = ReturnType<typeof createLibraryClient>
-function rememberSpot(id: string) {
+function rememberSpot(id: string, street: Street) {
   const url = new URL(window.location.href)
   url.searchParams.set('spot', id)
+  url.searchParams.set('street', street)
   window.history.replaceState(null, '', url)
 }
 export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?: () => void; initialStreet?: LibraryFilter['street'] }) {
@@ -33,6 +35,7 @@ export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?
   const [evLoss, setEvLoss] = useState(0)
   const counted = useRef(false)
   const request = useRef(0)
+  useEffect(() => () => { request.current++ }, [])
   const replayFrames = useMemo(() => entry ? studyReplay(entry.scenario) : [], [entry])
   const replay = useHandReplay(replayFrames)
 
@@ -43,7 +46,7 @@ export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?
       const saved = new URLSearchParams(window.location.search).get('spot')
       const first = saved ? await library.getById(saved) : await library.next({ ...allSpots, street: initialStreet })
       if (cancelled) return
-      rememberSpot(first.scenario.id)
+      rememberSpot(first.scenario.id, first.scenario.street)
       setManifest(data); setClient(library); setEntry(first); setSelectedStreet(first.scenario.street)
       setFilter({ ...allSpots, street: saved ? first.scenario.street : initialStreet }); setError(null); setLoading(false)
     }).catch((reason: unknown) => {
@@ -60,7 +63,7 @@ export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?
     try {
       const loaded = await client.next(nextFilter)
       if (token !== request.current) return
-      rememberSpot(loaded.scenario.id)
+      rememberSpot(loaded.scenario.id, loaded.scenario.street)
       setEntry(loaded); setSelectedStreet(loaded.scenario.street); setSpotNumber(value => value + 1); counted.current = false
     } catch (reason) {
       if (token === request.current) setError(reason instanceof Error ? reason.message : 'The next spot could not load.')
@@ -85,10 +88,7 @@ export function SolvedTrainer({ onPreflop, initialStreet = 'All' }: { onPreflop?
     <main id="trainer" className="practice-session mx-auto w-full max-w-[1500px] px-[clamp(18px,3vw,48px)] pb-12">
       <section className="library-toolbar" aria-label="Practice filters">
         <div><span className="eyebrow">Solved practice</span><h1>Heads-up postflop</h1><p>Practice the strategy for the supplied ranges and bet sizes.</p></div>
-        <label>Street<select value={filter.street} disabled={!client || loading} onChange={event => event.target.value === 'Preflop' && onPreflop ? onPreflop() : changeFilter({ ...filter, street: event.target.value as LibraryFilter['street'] })}>
-          {onPreflop && <option value="Preflop">Preflop charts</option>}
-          {['All', 'Flop', 'Turn', 'River'].map(street => <option key={street} value={street}>{street === 'All' ? 'All streets' : street}</option>)}
-        </select></label>
+        <PracticeStreetSwitch street={filter.street} disabled={!client} onChange={street => street === 'Preflop' ? onPreflop?.() : changeFilter({ ...filter, street })} />
         <label>Your position<select value={filter.position} disabled={!client || loading} onChange={event => changeFilter({ ...filter, position: event.target.value as Position | 'All' })}>
           {['All', 'BTN', 'CO', 'SB', 'BB'].map(position => <option key={position} value={position}>{position === 'All' ? 'All positions' : position}</option>)}
         </select></label>

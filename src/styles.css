@@ -547,6 +547,12 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
 .play-options { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
 .play-option-actions { display: flex; align-items: center; gap: 5px; }
 .revealed-fold { font-size: 10px; color: #9aa994; }
+.practice-street-filter { min-width: 0; }
+.practice-street-filter > span { display: block; color: #a6b49f; font-size: 10px; margin-bottom: 4px; }
+.practice-street-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; min-width: 0; }
+.practice-street-switch button { min-height: 32px; padding: 6px 9px; border: 1px solid #3b4c32; border-radius: 6px; background: #111c14; font-size: 11px; cursor: pointer; }
+.practice-street-switch button[aria-pressed="true"] { color: var(--lime); background: #26351b; border-color: #9aba58; }
+.practice-street-switch button:disabled { opacity: .5; cursor: default; }
 .session-settings { display: grid; gap: 14px; }
 .session-settings label { display: grid; gap: 6px; font-size: 12px; }
 .session-settings select { min-height: 38px; padding: 8px; border: 1px solid #455b3a; background: #172317; border-radius: 7px; font-size: 12px; }
@@ -800,16 +806,16 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .session-screen .mode-switch button { padding: 7px 10px; font-size: 11px; }
   .session-navigation { display: none; }
   .solved-trainer { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  #trainer.practice-session { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 clamp(18px, 3vw, 40px) 10px; gap: 6px; }
+  #trainer.practice-session { flex: 1; min-height: 0; width: 100%; max-width: 2200px; display: flex; flex-direction: column; padding: 0 clamp(18px, 3vw, 40px) 16px; gap: 8px; }
   .practice-session .library-toolbar { flex: 0 0 auto; padding: 7px 0; margin: 0; gap: 12px; }
   .practice-session .library-toolbar h1 { font-size: 18px; margin: 3px 0; }
   .practice-session .library-toolbar p { display: none; }
   .practice-session .library-toolbar select { min-height: 32px; padding: 6px 22px 6px 9px; font-size: 11px; }
   .practice-session .library-toolbar label, .practice-session .library-count { font-size: 10px; }
   .practice-session .practice-stats { flex: 0 0 auto; padding: 0; min-height: 16px; font-size: 10px; gap: 14px; }
-  .practice-session .session-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; padding: 0; }
-  .practice-session .table-column { display: flex; flex-direction: column; min-height: 0; gap: 7px; }
-  .practice-session .decision-rail { min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .practice-session .session-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 19vw, 390px); gap: 28px; padding: 0; }
+  .practice-session .table-column { display: flex; flex-direction: column; min-height: 0; gap: 14px; container-type: inline-size; }
+  .practice-session .decision-rail { min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
   .decision-rail > .hand-history-panel, .decision-rail > .hand-context-panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
   .decision-rail .hand-history-panel h2 { font-size: 14px; margin: 6px 0 10px; }
   .decision-rail .hand-note { display: none; }
@@ -823,8 +829,8 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-session .replay-controls button { min-height: 30px; padding: 6px 9px; font-size: 10px; }
   .practice-session .replay-controls p { font-size: 11px; margin: 0; }
   .practice-session .replay-note { display: none; }
-  .practice-session .table-stage { flex: 1; min-height: 220px; aspect-ratio: auto; max-width: none; margin: 0; }
-  .practice-session .table-rail { inset: 52px 3%; padding: 7px; }
+  .practice-session .table-stage { flex: 1; min-height: 280px; max-height: calc(100cqw / 1.8); aspect-ratio: auto; max-width: none; margin: 0; }
+  .practice-session .table-rail { inset: auto; left: 4%; top: 50%; width: 92%; height: auto; aspect-ratio: 2.7; max-height: calc(100% - 160px); transform: translateY(-50%); padding: 11px; }
   .practice-session .table-center { transform: none; }
   .practice-session .street-label { display: none; }
   .practice-session .pot-label { margin: 0 0 5px; padding: 3px 10px; font-size: 10px; }
@@ -832,7 +838,7 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-session .community-cards .playing-card, .practice-session .card-placeholder { width: clamp(34px, 3.2vw, 46px); padding: 5px; }
   .practice-session .community-cards .card-rank { font-size: 15px; }
   .practice-session .community-cards .card-suit { font-size: 20px; }
-  .practice-session .player-seat { width: 26%; max-width: 152px; }
+  .practice-session .player-seat { width: 29%; max-width: 216px; }
   .practice-session .seat-0 { top: 0; bottom: auto; left: 1%; }
   .practice-session .seat-1 { top: 0; bottom: auto; left: 50%; }
   .practice-session .seat-2 { top: 0; bottom: auto; right: 1%; }
@@ -840,15 +846,28 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-session .seat-4 { top: auto; bottom: 0; left: 50%; }
   .practice-session .seat-5 { top: auto; bottom: 0; left: 1%; }
   .practice-session .seat-cards { display: none; }
-  .practice-session .seat-panel { min-height: 45px; padding: 5px 8px; }
-  .practice-session .seat-name { font-size: 12px; }
-  .practice-session .seat-position { font-size: 9px; }
-  .practice-session .seat-stack { margin-top: 3px; font-size: 14px; }
-  .practice-session .seat-stack small { font-size: 7px; }
-  .practice-session .player-seat .seat-status, .practice-session .player-seat.has-action .seat-status { top: auto; bottom: -23px; min-height: 20px; padding: 3px 6px; font-size: 9px; }
-  .practice-session .player-seat:is(.seat-3, .seat-4, .seat-5) .seat-status { top: -23px; bottom: auto; }
-  .practice-session .dealer-button { width: 18px; height: 18px; right: -4px; bottom: 34px; font-size: 8px; }
-  .practice-session .hero-holding { flex: 0 0 auto; margin: 0; padding: 6px 10px; width: 100%; }
+  .practice-session .seat-panel { min-height: 66px; padding: 10px 14px; }
+  .practice-session .seat-name { font-size: clamp(12px, 1.1vw, 15px); line-height: 18px; }
+  .practice-session .seat-position { font-size: 11px; }
+  .practice-session .seat-stack { margin-top: 6px; font-size: clamp(16px, 1.4vw, 20px); line-height: 22px; }
+  .practice-session .seat-stack small { font-size: 9px; }
+  .practice-session .player-seat .seat-status, .practice-session .player-seat.has-action .seat-status { top: auto; bottom: -31px; min-height: 26px; padding: 5px 9px; font-size: 11px; }
+  .practice-session .player-seat:is(.seat-3, .seat-4, .seat-5) .seat-status { top: -31px; bottom: auto; }
+  .practice-session .dealer-button { width: 23px; height: 23px; right: -5px; bottom: 52px; font-size: 10px; }
+  .practice-session .hero-holding { flex: 0 0 auto; margin: 0; max-width: none; padding: 10px 14px; width: 100%; }
+  .practice-session .table-column:has(.desktop-hand-details) { overflow-y: auto; }
+  .desktop-hand-details { max-height: min(44dvh, 540px); overflow-y: auto; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .desktop-hand-details .outs-panel { margin: 0; padding: 0; border: 0; }
+  .desktop-hand-details .preflop-chart { max-width: 880px; display: grid; grid-template-columns: minmax(280px, 1fr) minmax(200px, .8fr); gap: 8px 24px; }
+  .desktop-hand-details .preflop-chart h3 { grid-column: 1 / -1; margin-bottom: 0; }
+  .desktop-hand-details .preflop-grid { grid-column: 1; grid-row: 2 / span 6; }
+  .desktop-hand-details .chart-hand-detail { align-content: start; margin-top: 0; }
+  .inline-details summary { cursor: pointer; padding: 8px 11px; border: 1px solid #526844; border-radius: 8px; background: #1c2b18; color: #dceacb; font-size: 11px; width: fit-content; }
+  .inline-details-content { margin-top: 10px; font-size: 12px; line-height: 1.6; color: #b6c5af; max-height: 38dvh; overflow-y: auto; }
+  .inline-details-content p { margin: 8px 0; }
+  .action-panel > .inline-details { margin: 0 0 10px; }
+  .feedback-detail-actions:has(.inline-details[open]), .preflop-feedback-actions:has(.inline-details[open]), .solver-feedback-footer:has(.inline-details[open]) { flex-wrap: wrap; align-items: flex-start; }
+  .feedback-detail-actions > .inline-details[open], .preflop-feedback-actions > .inline-details[open], .solver-disclosure:has(.inline-details[open]) { flex-basis: 100%; order: 2; }
   .practice-session .mobile-hole-cards { display: flex; gap: 3px; }
   .practice-session .mobile-hole-cards .playing-card.compact { width: 32px; height: 44px; }
   .practice-session .holding-topline { gap: 10px; }
@@ -890,7 +909,7 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-session .history-review-panel h2 { font-size: 14px; margin: 4px 0; }
   .practice-session .history-review-panel p { font-size: 10px; margin: 3px 0; }
   .practice-session.hand-ended .library-toolbar, .practice-session.hand-ended .street-navigator, .practice-session.hand-ended .practice-stats { display: none; }
-  .practice-session.hand-ended .table-stage { min-height: 330px; }
+  .practice-session.hand-ended .table-stage { min-height: 400px; }
   .practice-session .table-stage.reveal-cards + .hero-holding { display: none; }
   .practice-session .reveal-cards .player-seat .seat-cards { display: flex; height: 50px; gap: 4px; }
   .practice-session .reveal-cards .seat-cards .playing-card.compact { width: 36px; height: 50px; padding: 5px; }
@@ -903,4 +922,11 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
   .practice-session .session-workspace { flex-direction: column; }
   .practice-session .decision-rail { display: contents; }
   .decision-rail:has(.solver-feedback) > .skip-spot { display: none; }
+  .practice-street-filter > span { font-size: 9px; margin-bottom: 2px; }
+  .practice-street-switch { gap: 2px; }
+  .practice-street-switch button { min-height: 30px; padding: 4px 2px; font-size: 9px; }
+  .preflop-practice .library-toolbar { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .preflop-practice .table-stage { min-height: 156px; }
+  .solved-trainer .table-stage { min-height: 184px; }
+  .preflop-practice .card-placeholder { height: 30px; aspect-ratio: auto; }
 }

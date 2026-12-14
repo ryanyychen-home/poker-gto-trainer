@@ -43,6 +43,6 @@ export default function App() {
         <button className="practice-card" onClick={() => navigate('study')}><Layers size={25} /><h2>Solved Spots</h2><p>Practice GTO decisions.</p><span className="mode-disclosure">Preflop charts · Heads-up postflop solves</span><strong>Choose a Street <ArrowRight size={17} /></strong></button>
       </div> : <div className="street-cards">{streets.map((value, index) => <button className="practice-card" key={value} onClick={() => navigate(value === 'Preflop' ? 'preflop' : 'spots', value)}><span className="street-card-number">0{index + 1}</span><h2>{value}</h2><p>{value === 'Preflop' ? '20 charts · 100 BB' : 'Solver frequencies + EV'}</p><strong>Practice {value} <ArrowRight size={17} /></strong></button>)}</div>}
       <p className="home-footnote">GTO strategies depend on ranges, stacks, bet sizes and rake. Each study shows its assumptions.</p>
-    </main> : mode === 'hand' ? <FullHandTrainer /> : mode === 'preflop' ? <PreflopTrainer /> : <SolvedTrainer key={street} initialStreet={street} onPreflop={() => navigate('preflop')} />}
+    </main> : mode === 'hand' ? <FullHandTrainer /> : mode === 'preflop' ? <PreflopTrainer onStreetChange={value => navigate(value === 'Preflop' ? 'preflop' : 'spots', value)} /> : <SolvedTrainer key={street} initialStreet={street} onPreflop={() => navigate('preflop')} />}
   </div>
 }

@@ -7,8 +7,10 @@ import { PokerTable } from './PokerTable'
 import { useHandReplay } from '../hand/useHandReplay'
 import { ReplayControls } from './ReplayControls'
 import { ResponsiveDetails } from './ResponsiveDetails'
+import { PracticeStreetSwitch } from './PracticeStreetSwitch'
+import type { Street } from '../types'
 
-export function PreflopTrainer() {
+export function PreflopTrainer({ onStreetChange }: { onStreetChange?: (street: Street) => void }) {
   const [filter, setFilter] = useState('All')
   const [spot, setSpot] = useState(() => {
     const chart = charts.charts[Math.floor(Math.random() * charts.charts.length)]
@@ -31,6 +33,7 @@ export function PreflopTrainer() {
   function decide(index: number) { if (choice === null) { setChoice(index); setAttempts(value => value + 1) } }
   return <main id="trainer" className="practice-session preflop-practice">
     <section className="library-toolbar"><div><span className="eyebrow">Solved Spots · Preflop</span><h1>Preflop Practice</h1><p>Choose an action, then learn the published chart frequencies.</p></div>
+      <PracticeStreetSwitch street="Preflop" onChange={street => onStreetChange?.(street)} />
       <label>Spot<select value={filter} onChange={event => { setFilter(event.target.value); next(event.target.value) }}><option value="All">All 20 charts</option>{charts.charts.map(chart => <option value={chart.id} key={chart.id}>{chart.hero} · {chart.opener ? `vs ${chart.opener} open` : 'Open first in'}</option>)}</select></label>
     </section>
     <div className="practice-stats"><span>Spot {spot.state.id}</span><span>{attempts} decisions this visit</span><span>Published chart reference · no action EVs</span></div>

@@ -23,5 +23,6 @@ export function ResponsiveDetails({ title, label = 'Details', children, defaultO
   const phone = usePhoneLayout()
   const [open, setOpen] = useState(() => phone && defaultOpen)
   if (!phone && !alwaysCollapsible) return <>{children}</>
+  if (!phone) return <details className="inline-details"><summary>{label}</summary><div className="inline-details-content">{children}</div></details>
   return <><button type="button" className="details-button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>{label}</button><DetailSheet title={title} open={open} onClose={() => setOpen(false)} footer={footer}>{children}</DetailSheet></>
 }
