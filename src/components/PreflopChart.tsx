@@ -15,7 +15,7 @@ export function PreflopChart({ cards, position, initialId, unmatched = false }: 
   const heroHand = ordered[0] === ordered[1] ? ordered.join('') : ordered.join('') + (cards[0].suit === cards[1].suit ? 's' : 'o')
   const selected = picked ?? heroHand
   const frequencies = values[selected]
-  const aggressive = chart.opener ? '3-Bet' : 'Raise'
+  const aggressive = `${chart.opener ? '3-Bet' : 'Raise'} to ${chart.raiseToBb} BB`
   const hasCalls = Object.values(values).some(frequencies => frequencies[1] > 0.0001)
   const percent = (value: number) => `${(value * 100).toFixed(1)}%`
   return <div className="preflop-chart">

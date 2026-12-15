@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, Undo2 } from 'lucide-react'
 import type { Street } from '../types'
 import { act, BB, bbText, dealNextStreet, legalActions, POSITIONS, potTotal, rewindHand, STREETS, streetFrame, type HandAction, type HandState } from '../hand/engine'
-import { chooseOpponentAction, seededRandom } from '../hand/opponents'
+import { chooseOpponentAction, opponentDistribution, seededRandom } from '../hand/opponents'
 import { handResult, handScenario } from '../hand/display'
 import { PokerTable } from './PokerTable'
 import { StreetNavigator } from './StreetNavigator'
@@ -12,6 +12,7 @@ import { HandDecisionFeedback } from './HandDecisionFeedback'
 import { DetailSheet, ResponsiveDetails } from './ResponsiveDetails'
 import { HandReveal } from './HandReveal'
 import { finishAfterFold, nextSessionHand, sessionEnd, startSession, type SessionRule } from '../hand/session'
+import { preflopReference } from '../hand/preflopReference'
 
 function nodeRandom(state: HandState) {
   let seed = state.id * 104729
@@ -21,15 +22,20 @@ function nodeRandom(state: HandState) {
 
 function HandActions({ state, onAction }: { state: HandState; onAction: (action: HandAction) => void }) {
   const legal = legalActions(state)
-  const suggested = Math.max(legal.minRaiseTo, Math.min(legal.maxRaiseTo, state.street === 'Preflop' && state.currentBet === BB ? 250 : state.currentBet === 0 ? Math.round(potTotal(state) * 0.75) : state.currentBet * 3))
+  const chart = preflopReference(state)
+  const facingPreflopRaise = state.street === 'Preflop' && state.currentBet > BB
+  const chartRaiseTo = chart?.sizeMatches && !facingPreflopRaise ? chart.chart.raiseToBb * BB : null
+  const fallback = state.street === 'Preflop' ? opponentDistribution(state).raiseTo : state.currentBet === 0 ? Math.round(potTotal(state) * 0.75) : state.currentBet * 3
+  const suggested = facingPreflopRaise ? legal.minRaiseTo : Math.max(legal.minRaiseTo, Math.min(legal.maxRaiseTo, chartRaiseTo ?? fallback))
   const [size, setSize] = useState(bbText(suggested))
   const amount = Math.round(Number(size) * BB)
   const valid = size.trim() !== '' && Number.isFinite(amount) && amount >= legal.minRaiseTo && amount <= legal.maxRaiseTo
   const aggressive = state.currentBet === 0 ? 'bet' : 'raise'
   const pot = potTotal(state)
   const presets = [
-    { label: 'Min', amount: legal.minRaiseTo },
-    ...[0.33, 0.5, 0.75, 1].map(fraction => ({ label: `${Math.round(fraction * 100)}% pot`, amount: state.currentBet + Math.round((pot + legal.toCall) * fraction) })),
+    ...(state.street === 'Preflop'
+      ? facingPreflopRaise ? [{ label: 'Min', amount: legal.minRaiseTo }] : [{ label: chartRaiseTo === null ? 'Suggested' : 'Chart', amount: suggested }, { label: 'Min', amount: legal.minRaiseTo }]
+      : [{ label: 'Min', amount: legal.minRaiseTo }, ...[0.33, 0.5, 0.75, 1].map(fraction => ({ label: `${Math.round(fraction * 100)}% pot`, amount: state.currentBet + Math.round((pot + legal.toCall) * fraction) }))]),
     { label: 'All-in', amount: legal.maxRaiseTo },
   ].filter(preset => preset.amount >= legal.minRaiseTo && preset.amount <= legal.maxRaiseTo)
     .filter((preset, index, values) => values.findIndex(other => other.amount === preset.amount) === index)

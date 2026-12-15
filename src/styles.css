@@ -485,6 +485,11 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 0 clamp(18px, 3vw, 48p
 .preflop-decision { margin-bottom: 30px; }
 .preflop-decision h2 { font-size: 21px; line-height: 1.4; }
 .preflop-decision p { font-size: 12px; line-height: 1.8; color: #b1c2a7; }
+.chart-size-note { margin: 0; color: #a8bca2 !important; }
+.chart-size-note strong { color: var(--lime); }
+.chart-size-result { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; border: 1px solid #3d5037; background: #132016; }
+.chart-size-result.match { color: #dff5b5 !important; border-color: #607b43; }
+.chart-size-result.mismatch { color: #edc98d !important; border-color: #765e37; background: #221b10; }
 .preflop-source { padding-top: 14px; border-top: 1px solid var(--line); }
 .preflop-source a { text-decoration: underline; color: #d1e6ba; }
 @media (max-width: 900px) { .street-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

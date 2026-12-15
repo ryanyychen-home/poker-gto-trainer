@@ -2,7 +2,7 @@ import type { CardValue, Position } from '../types.ts'
 import { act, createHand, POSITIONS } from './engine.ts'
 
 export interface PreflopReference {
-  id: string; hero: string; opener: string | null; hands: Record<string, number[]>
+  id: string; hero: string; opener: string | null; raiseToBb: number; hands: Record<string, number[]>
 }
 export function preflopClass(cards: CardValue[]): string {
   const ranks = 'AKQJT98765432'

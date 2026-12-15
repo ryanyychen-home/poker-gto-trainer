@@ -18,8 +18,19 @@ test('simulated preflop feedback reproduces all 20 published charts exactly', ()
     assert.equal(feedback.chartSizeMatches, true)
     assert.deepEqual(feedback.reference.map(item => item.probability), [expected[2], expected[1], expected[0]])
     assert.equal(handScenario(state).preflopChartId, chart.id)
-    assert.equal(feedback.reference[2].amount, undefined, 'Do not invent a chart raise size')
+    assert.equal(feedback.reference[2].amount, chart.raiseToBb * 100)
   }
+})
+
+test('published chart sizing is part of preflop raise feedback', () => {
+  const chart = data.charts.find(item => item.id === 'BB-vs-BTN')!
+  const state = preflopPracticeSpot(chart, 30, seededRandom(52))
+  const matched = decisionFeedback(state, { action: 'raise', amount: chart.raiseToBb * 100 })
+  const mismatched = decisionFeedback(state, { action: 'raise', amount: 600 })
+  assert.equal(matched.chartSizeMatches, true)
+  assert.equal(mismatched.chartSizeMatches, false)
+  assert.match(mismatched.headline, /9.5 BB/)
+  assert.match(mismatched.sizing!, /target is 9.5 BB/)
 })
 
 test('different opening sizes retain chart frequencies with an explicit mismatch', () => {

@@ -6,6 +6,14 @@ const sourceSeat = { UTG: 'UTG', HJ: 'MP', CO: 'CO', BTN: 'BU', SB: 'SB', BB: 'B
 const ranks = 'AKQJT98765432'
 const hands = [...ranks].flatMap((a, row) => [...ranks].map((b, col) => row === col ? a + b : row < col ? a + b + 's' : b + a + 'o'))
 const sources = []
+function raiseToBb(hero, opener) {
+  if (!opener) return hero === 'SB' ? 3 : 2
+  if (hero === 'HJ' || hero === 'CO') return 6.5
+  if (hero === 'BTN') return 7
+  if (hero === 'SB') return opener === 'BTN' ? 8.5 : 9
+  if (hero === 'BB') return opener === 'SB' ? 9 : opener === 'BTN' ? 9.5 : 10
+  throw new Error(`Missing published raise size for ${hero} vs ${opener}`)
+}
 async function load(hero, file, optional = false) {
   const url = `https://artgto.com/try/ranges/${sourceSeat[hero].toLowerCase()}/${file}.txt`
   const response = await fetch(url)
@@ -43,7 +51,7 @@ for (let i = 0; i < seats.length; i++) {
   const hero = seats[i], actor = sourceSeat[hero]
   if (hero !== 'BB') {
     const raise = await load(hero, `${actor}_RFI`)
-    charts.push({ id: `${hero}-open`, hero, opener: null, hands: Object.fromEntries(hands.map(hand => [hand, [raise[hand], 0, 1 - raise[hand]]])) })
+    charts.push({ id: `${hero}-open`, hero, opener: null, raiseToBb: raiseToBb(hero, null), hands: Object.fromEntries(hands.map(hand => [hand, [raise[hand], 0, 1 - raise[hand]]])) })
   }
   for (const opener of seats.slice(0, i)) {
     const [raise, call] = await Promise.all([load(hero, `${actor}_3bet_vs_${sourceSeat[opener]}_RFI`), load(hero, `${actor}_call_vs_${sourceSeat[opener]}_RFI`, true)])
@@ -51,7 +59,7 @@ for (let i = 0; i < seats.length; i++) {
       if (raise[hand] + call[hand] > 1.001) throw new Error(`Excess frequency ${hero} ${opener} ${hand}`)
       return [hand, [raise[hand], call[hand], Math.max(0, 1 - raise[hand] - call[hand])]]
     }))
-    charts.push({ id: `${hero}-vs-${opener}`, hero, opener, hands: values })
+    charts.push({ id: `${hero}-vs-${opener}`, hero, opener, raiseToBb: raiseToBb(hero, opener), hands: values })
   }
 }
 const data = { source: 'ART/GTO', url: 'https://artgto.com/learn/ranges/', retrieved: new Date().toISOString(), assumptions: '6-max · 100 BB · 5% rake, 3 BB cap · 2 BB opens (SB 3 BB)', sources, charts }

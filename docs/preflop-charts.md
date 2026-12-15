@@ -4,7 +4,9 @@ The preflop toggle displays twenty published ART/GTO charts: five raise-first-in
 ranges and fifteen responses to a single opening raise. It defaults to the hero's
 opening position, or BB versus BTN for the big blind. The user can select another
 chart and inspect any of the 169 hand classes. Suited hands are above the diagonal;
-offsuit hands below it. The hero's actual holding has a bright outline.
+offsuit hands below it. The hero's actual holding has a bright outline. Every chart
+also retains its published raise target: 2 BB opens (SB 3 BB) and position-specific
+3-bets from 6.5 to 10 BB.
 
 Source: https://artgto.com/learn/ranges/ and its linked weighted GTO+ range files.
 The source identifies these as its own solver output for six-max, 100 BB, GGPoker
@@ -32,6 +34,7 @@ reconstructs the selected unopened/single-open state with the correct hero posit
 2 BB open (SB 3 BB), folds before the hero and random hole cards. Sampling balances
 continuing-range and folding-range examples for learning, rather than measuring a
 natural-deal win rate. Feedback reports the chosen action's chart frequency; it
-does not fabricate EVs or mark a valid minority-frequency action as wrong. Replay
-shows the preflop sequence before the decision. The other three streets use the
-independently exported postflop library, not these chart presets.
+does not fabricate EVs or mark a valid minority-frequency action as wrong. The
+drill goes directly to the decision and labels the chart's exact raise target. The
+other three streets use the independently exported postflop library, not these
+chart presets.
