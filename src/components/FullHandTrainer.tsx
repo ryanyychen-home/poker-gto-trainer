@@ -135,7 +135,7 @@ export function FullHandTrainer() {
     {error && <p role="alert" className="dataset-banner error">{error}</p>}
     <div className="session-workspace grid grid-cols-[minmax(0,1fr)_310px] gap-[clamp(20px,3vw,42px)] pt-[20px] max-[1040px]:grid-cols-1">
       <div className="table-column min-w-0">
-        <StreetNavigator currentStreet={state.street} selectedStreet={selected === 'live' ? state.street : selected} availableStreets={available} onSelect={street => setSelected(street === state.street ? 'live' : street)} />
+        {state.street !== 'Preflop' && <StreetNavigator currentStreet={state.street} selectedStreet={selected === 'live' ? state.street : selected} availableStreets={available} onSelect={street => setSelected(street === state.street ? 'live' : street)} />}
         {reviewing && <section className="history-review-panel"><div><span className="eyebrow">Hand paused · reviewing {frame.street}</span><h2>{summary.headline}</h2><p>{summary.detail}</p><p className="review-contribution">{summary.contribution}</p><p className="review-aggressor">{summary.aggressor}</p></div><div className="review-actions">
           <button onClick={() => setSelected('live')}>Return to live {state.street} <ArrowRight size={15} /></button>
           {historical?.actor === state.hero && historical.phase === 'betting' && <button onClick={() => { setState(rewindHand(state, historical)); setSelected('live'); setPaused(false); setPending(null); setFeedbackHistory(history => history.filter(item => item.logIndex < historical.logLength)); setUndoSteps([]) }}>Try another line · same deal</button>}

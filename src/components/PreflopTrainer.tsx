@@ -1,11 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import charts from '../data/preflop-charts.json'
 import { preflopClass, preflopPracticeSpot } from '../hand/preflopPractice'
 import { handScenario } from '../hand/display'
 import { PokerTable } from './PokerTable'
-import { useHandReplay } from '../hand/useHandReplay'
-import { ReplayControls } from './ReplayControls'
 import { ResponsiveDetails } from './ResponsiveDetails'
 import { PracticeStreetSwitch } from './PracticeStreetSwitch'
 import type { Street } from '../types'
@@ -18,14 +16,11 @@ export function PreflopTrainer({ onStreetChange }: { onStreetChange?: (street: S
   })
   const [choice, setChoice] = useState<number | null>(null)
   const [attempts, setAttempts] = useState(0)
-  const replayFrames = useMemo(() => spot.state.frames.map(frame => handScenario(spot.state, frame)), [spot.state])
-  const replay = useHandReplay(replayFrames)
   const hand = preflopClass(spot.state.players[spot.state.hero].cards)
   const frequencies = (spot.chart.hands as Record<string, number[]>)[hand]
   const labels = [spot.chart.opener ? '3-Bet' : 'Raise', spot.chart.opener ? 'Call' : 'Limp', 'Fold']
   const scenario = { ...handScenario(spot.state), preflopChartId: spot.chart.id }
   function next(value = filter) {
-    replay.stop()
     const pool = charts.charts.filter(chart => value === 'All' || chart.id === value)
     const chart = pool[Math.floor(Math.random() * pool.length)]
     setSpot({ chart, state: preflopPracticeSpot(chart, spot.state.id + 1) }); setChoice(null)
@@ -39,10 +34,9 @@ export function PreflopTrainer({ onStreetChange }: { onStreetChange?: (street: S
     <div className="practice-stats"><span>Spot {spot.state.id}</span><span>{attempts} decisions this visit</span><span>Published chart reference · no action EVs</span></div>
     <div className="session-workspace"><div className="table-column">
     <p className="preflop-spot-title">{spot.chart.hero} · {spot.chart.opener ? `Facing ${spot.chart.opener}'s ${spot.chart.opener === 'SB' ? '3' : '2'} BB open` : 'Action folded to you'}</p>
-    <ReplayControls replay={replay} />
-    <PokerTable scenario={replay.frame ?? scenario} />
+    <PokerTable scenario={scenario} />
     </div><div className="decision-rail">
-    <section className="action-panel preflop-decision" aria-label="Preflop decision" hidden={replay.active}>
+    <section className="action-panel preflop-decision" aria-label="Preflop decision">
       {choice === null ? <><span className="turn-indicator">Your turn · {spot.chart.hero}</span><h2>{spot.chart.opener ? 'Fold, call, or 3-bet?' : 'Open or fold?'}</h2><div className="action-buttons"><button className="action-button action-fold" onClick={() => decide(2)}>Fold</button>{spot.chart.opener && <button className="action-button action-call" onClick={() => decide(1)}>Call</button>}<button className="action-button action-raise" onClick={() => decide(0)}>{labels[0]}</button></div></> : <>
         <span className="eyebrow">Chart Mix · {hand}</span><p className="feedback-choice">Your choice: <strong>{labels[choice]}</strong></p>
         <div className="feedback-reference">{labels.map((label, index) => <div key={label}><span>{label}</span><strong>{(frequencies[index] * 100).toFixed(1)}%</strong><div className="reference-track"><span style={{ width: `${frequencies[index] * 100}%` }} /></div></div>)}</div>
@@ -50,7 +44,7 @@ export function PreflopTrainer({ onStreetChange }: { onStreetChange?: (street: S
       </>}
       <p className="preflop-source"><span className="preflop-source-full">{charts.assumptions}. </span><span className="preflop-source-short">100 BB · 5% rake · </span><a href={charts.url} target="_blank" rel="noreferrer">Source: ART/GTO ↗</a></p>
     </section>
-    {choice === null && !replay.active && <button className="skip-spot" onClick={() => next()}>Skip Spot <ArrowRight size={14} /></button>}
+    {choice === null && <button className="skip-spot" onClick={() => next()}>Skip Spot <ArrowRight size={14} /></button>}
     </div></div>
   </main>
 }
